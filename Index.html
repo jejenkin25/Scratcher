@@ -1,0 +1,1112 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>🏀 NCAA Scratch-Off</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;-webkit-tap-highlight-color:transparent;margin:0;padding:0;}
+html,body{background:#060e17;font-family:'DM Sans',system-ui,sans-serif;color:#e8f3ff;-webkit-font-smoothing:antialiased;min-height:100vh;}
+input[type=tel]::-webkit-inner-spin-button,input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;}
+input::placeholder{color:#2e4f68;}
+
+/* ── Animations ── */
+@keyframes popIn{0%{transform:scale(0) rotate(-15deg);opacity:0}70%{transform:scale(1.18) rotate(3deg);opacity:1}100%{transform:scale(1) rotate(0);opacity:1}}
+@keyframes slideUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+@keyframes slideDown{from{opacity:0;transform:translateY(-12px)}to{opacity:1;transform:translateY(0)}}
+@keyframes shimmer{0%{background-position:-600px 0}100%{background-position:600px 0}}
+@keyframes scratchOut{0%{opacity:1;transform:scale(1);filter:blur(0)}100%{opacity:0;transform:scale(.35);filter:blur(12px)}}
+@keyframes winGlow{0%,100%{box-shadow:0 0 0 0 rgba(255,215,0,.5)}50%{box-shadow:0 0 0 20px rgba(255,215,0,0)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.45}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+
+.pop-in    {animation:popIn .44s cubic-bezier(.34,1.56,.64,1) forwards}
+.slide-up  {animation:slideUp .28s ease-out}
+.slide-down{animation:slideDown .2s ease-out}
+.scratch   {animation:scratchOut .42s ease-in forwards}
+.win-glow  {animation:winGlow 1.8s ease-in-out infinite}
+.pulse     {animation:pulse 1.4s ease-in-out infinite}
+.shimmer   {background:linear-gradient(90deg,#1a2d3f 25%,#2a4560 50%,#1a2d3f 75%);background-size:1200px 100%;animation:shimmer 1.1s ease-in-out infinite}
+.fade-in   {animation:fadeIn .3s ease-out}
+
+/* ── Layout ── */
+.screen{display:none;padding-bottom:48px;}
+.screen.active{display:block;}
+.wrap{max-width:560px;margin:0 auto;padding:0 14px;}
+
+/* ── Cards ── */
+.card{background:#0d1c2a;border:1px solid #1b3449;border-radius:16px;padding:20px;margin-bottom:12px;}
+.card-inner{background:#081420;border:1px solid #152a3a;border-radius:12px;padding:14px;}
+
+/* ── Buttons ── */
+.btn{display:block;width:100%;border:none;border-radius:12px;padding:15px 18px;font-family:‘DM Sans’,sans-serif;font-size:16px;font-weight:700;cursor:pointer;text-align:center;transition:opacity .15s,transform .1s;}
+.btn:active{opacity:.82;transform:scale(.98);}
+.btn-orange{background:linear-gradient(135deg,#ff7a00,#d43200);color:#fff;}
+.btn-purple{background:linear-gradient(135deg,#7c3aed,#4f1fb5);color:#fff;}
+.btn-ghost {background:#112033;color:#7aaccc;border:1px solid #1b3449;}
+.btn-red   {background:#3a0f0f;color:#ff8080;border:1px solid #6a1a1a;}
+.btn-sm    {padding:10px 14px;font-size:14px;border-radius:10px;}
+.btn-inline{display:inline-block;width:auto;}
+.btn-row   {display:flex;gap:10px;}
+.btn-row .btn{flex:1;}
+
+/* ── Inputs ── */
+.inp{width:100%;background:#081420;border:1.5px solid #1b3449;border-radius:10px;padding:12px 14px;color:#ffffff;font-size:16px;font-family:‘DM Sans’,sans-serif;outline:none;transition:border-color .2s;}
+.inp:focus{border-color:#ff7a00;}
+.inp-big{font-family:‘Bebas Neue’,impact,sans-serif;font-size:30px;letter-spacing:.04em;text-align:center;padding:12px 8px;}
+.inp-score{font-family:‘Bebas Neue’,impact,sans-serif;font-size:40px;text-align:center;padding:12px 8px;color:#ffffff;background:#0a1825;border:2px solid #1b3449;border-radius:10px;width:100%;outline:none;transition:border-color .2s;}
+.inp-score:focus{border-color:#ff7a00;}
+.inp-pin{font-family:‘Bebas Neue’,impact,sans-serif;font-size:34px;letter-spacing:.4em;text-align:center;}
+
+/* ── Labels ── */
+.lbl{display:block;color:#7aaccc;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;margin-bottom:6px;}
+.lbl-opt{color:#2e4f68;font-weight:400;text-transform:none;letter-spacing:0;font-size:11px;}
+
+/* ── Sections ── */
+.section-title{color:#7aaccc;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;margin-bottom:10px;}
+
+/* ── Tabs ── */
+.tabs{display:flex;border-bottom:1px solid #1b3449;}
+.tab{flex:1;padding:12px 4px;background:none;border:none;color:#4a7090;font-weight:600;font-size:14px;font-family:‘DM Sans’,sans-serif;cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-1px;transition:all .18s;}
+.tab.active{color:#ff7a00;border-bottom-color:#ff7a00;font-weight:800;}
+
+/* ── Pills ── */
+.pill{display:inline-flex;align-items:center;gap:6px;border-radius:100px;padding:4px 12px;font-size:12px;font-weight:700;}
+.pill-dot{width:6px;height:6px;border-radius:50%;flex-shrink:0;}
+.pill-signup {background:#06200f;color:#00e676;border:1px solid #00703a;}
+.pill-signup .pill-dot{background:#00e676;}
+.pill-reveal {background:#061626;color:#4fc3f7;border:1px solid #1560aa;}
+.pill-reveal .pill-dot{background:#4fc3f7;}
+.pill-done   {background:#1a1200;color:#ffd700;border:1px solid #806000;}
+.pill-done .pill-dot{background:#ffd700;}
+
+/* ── Header ── */
+#game-header{background:linear-gradient(180deg,#080f18 0%,#060e17 100%);border-bottom:1px solid #1b3449;padding:16px 14px 0;position:sticky;top:0;z-index:100;}
+#game-header .wrap{padding-bottom:0;}
+.header-top{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:10px;}
+.header-title{font-family:‘Bebas Neue’,impact,sans-serif;font-size:22px;letter-spacing:.05em;color:#ffffff;}
+.header-vs{color:#4a7090;font-size:13px;margin-top:2px;}
+.header-pot{text-align:right;}
+.pot-amount{font-family:‘Bebas Neue’,impact,sans-serif;font-size:28px;color:#00e676;line-height:1;}
+.pot-label{color:#2e4f68;font-size:11px;}
+.header-bar{display:flex;align-items:center;justify-content:space-between;padding-bottom:12px;}
+.header-actions{display:flex;gap:8px;align-items:center;}
+.icon-btn{background:none;border:1px solid #1b3449;border-radius:8px;padding:5px 10px;color:#4a7090;font-size:12px;font-family:‘DM Sans’,sans-serif;cursor:pointer;}
+.admin-badge{background:#1a1000;border:1px solid #806000;border-radius:8px;padding:4px 10px;color:#ffd700;font-size:12px;font-weight:700;}
+
+/* ── Score section — fully reworked for contrast ── */
+.score-card{background:#081420;border:2px solid #1b3449;border-radius:16px;padding:20px;margin-bottom:12px;}
+.score-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;}
+.score-title{color:#ffffff;font-weight:800;font-size:15px;}
+.win-num-badge{background:#200e00;border:2px solid #ff7a00;border-radius:100px;padding:5px 14px;font-family:‘Bebas Neue’,impact,sans-serif;font-size:20px;color:#ff9030;letter-spacing:.06em;}
+.score-inputs{display:grid;grid-template-columns:1fr 36px 1fr;gap:10px;align-items:end;}
+.score-team{color:#9dcce8;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;margin-bottom:7px;}
+.score-vs{color:#2e4f68;font-weight:700;text-align:center;padding-bottom:18px;font-size:22px;}
+/* Winning number calculation — high contrast */
+.score-calc{margin-top:14px;background:#04101a;border:1px solid #1b3449;border-radius:12px;padding:14px 18px;display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;}
+.calc-num{font-family:‘Bebas Neue’,impact,sans-serif;font-size:34px;color:#ffffff;line-height:1;}
+.calc-op{font-size:22px;font-weight:800;color:#4a7090;line-height:1;}
+.calc-eq{font-size:22px;font-weight:800;color:#4a7090;line-height:1;}
+.calc-result{font-family:‘Bebas Neue’,impact,sans-serif;font-size:46px;color:#ff9030;line-height:1;}
+.calc-wins{font-size:14px;font-weight:700;color:#ff9030;align-self:flex-end;padding-bottom:6px;}
+/* Winner box */
+.winner-box{margin-top:14px;background:#140e00;border:2px solid #ffd700;border-radius:12px;padding:16px;text-align:center;}
+.winner-emoji{font-size:28px;display:block;margin-bottom:6px;}
+.winner-name{font-family:‘Bebas Neue’,impact,sans-serif;font-size:30px;color:#ffd700;letter-spacing:.04em;line-height:1.1;}
+.winner-sub{color:#c8a000;font-size:13px;font-weight:600;margin-top:5px;}
+
+/* ── Line items ── */
+.line-item{display:flex;align-items:center;gap:12px;border-radius:14px;padding:12px 14px;border:2px solid #1b3449;background:#101f30;margin-bottom:8px;min-height:70px;transition:border-color .2s,background .2s;}
+.line-item.clickable{cursor:pointer;}
+.line-item.clickable:active{opacity:.85;}
+.line-item.winner-line{background:linear-gradient(135deg,#150e00,#221600);border-color:#ffd700;}
+.line-num{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:‘Bebas Neue’,impact,sans-serif;font-size:20px;color:#fff;flex-shrink:0;}
+.line-info{flex:1;min-width:0;}
+.line-player{color:#ffffff;font-weight:800;font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.line-open{font-weight:600;font-size:14px;}
+.line-win-tag{color:#ffd700;font-size:11px;font-weight:700;margin-top:2px;}
+.scratch-box{width:64px;height:64px;border-radius:12px;flex-shrink:0;position:relative;overflow:hidden;}
+.scratch-face{position:absolute;inset:0;border-radius:12px;display:flex;align-items:center;justify-content:center;font-family:‘Bebas Neue’,impact,sans-serif;}
+.scratch-number{font-size:36px;color:#fff;}
+.scratch-price{font-size:16px;}
+.scratch-q{font-size:32px;}
+
+/* ── Winner banner ── */
+.winner-banner{background:linear-gradient(135deg,#150e00,#221600);border:2px solid #ffd700;border-radius:16px;padding:20px;text-align:center;margin-bottom:12px;}
+.winner-banner-emoji{font-size:40px;display:block;margin-bottom:8px;}
+.winner-banner-name{font-family:‘Bebas Neue’,impact,sans-serif;font-size:36px;color:#ffd700;letter-spacing:.04em;}
+.winner-banner-sub{color:#c8a000;font-size:14px;font-weight:600;margin-top:6px;}
+
+/* ── Admin box ── */
+.admin-box{background:#0e1a08;border:1px solid #2a4a10;border-radius:14px;padding:16px;margin-bottom:12px;}
+.admin-box-title{color:#ffd700;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;margin-bottom:10px;}
+
+/* ── Reveal tip ── */
+.reveal-tip{background:#061a0a;border:1px solid #1a4a1a;border-radius:10px;padding:10px 14px;margin-bottom:12px;display:flex;align-items:center;gap:10px;}
+.reveal-tip-text{color:#5ddd80;font-size:13px;font-weight:700;}
+
+/* ── Share box ── */
+.share-box{background:#04101a;border:1px solid #1b3449;border-radius:12px;padding:14px;margin-top:12px;}
+.share-url{font-family:‘DM Sans’,monospace;font-size:12px;color:#4a7090;word-break:break-all;margin-bottom:10px;background:#030c14;border-radius:8px;padding:8px 10px;border:1px solid #0f2030;}
+
+/* ── Modal ── */
+#modal-bg{display:none;position:fixed;inset:0;background:rgba(3,8,14,.92);z-index:500;align-items:center;justify-content:center;padding:20px;}
+#modal-bg.open{display:flex;}
+#modal-box{background:#0d1c2a;border:1px solid #1b3449;border-radius:20px;padding:26px;width:100%;max-width:340px;animation:slideUp .25s ease-out;}
+.modal-icon{font-size:36px;text-align:center;display:block;margin-bottom:10px;}
+.modal-title{font-family:‘Bebas Neue’,impact,sans-serif;font-size:28px;letter-spacing:.04em;color:#ffffff;text-align:center;margin-bottom:16px;}
+
+/* ── Toast ── */
+#toast{display:none;position:fixed;top:14px;left:50%;transform:translateX(-50%);padding:10px 22px;border-radius:100px;font-size:13px;font-weight:700;z-index:999;white-space:nowrap;max-width:92vw;overflow:hidden;text-overflow:ellipsis;}
+#toast.show{display:block;animation:slideDown .2s ease-out;}
+#toast.info   {background:#0d1c2a;color:#e8f3ff;border:1px solid #1b3449;}
+#toast.success{background:#061a0a;color:#00e676;border:1px solid #006630;}
+#toast.error  {background:#1a0606;color:#ff7070;border:1px solid #7a1515;}
+
+/* ── Stat bar ── */
+.stat-bar{display:flex;justify-content:space-between;align-items:center;background:#0d1c2a;border:1px solid #1b3449;border-radius:12px;padding:10px 16px;margin-bottom:12px;}
+.stat-bar-left{color:#4a7090;font-size:13px;}
+.stat-bar-pot{color:#00e676;font-weight:800;font-size:15px;}
+
+/* ── Name bar ── */
+.name-bar{background:#0d1c2a;border:1px solid #1b3449;border-radius:12px;padding:10px 14px;margin-bottom:12px;display:flex;align-items:center;gap:10px;}
+.name-avatar{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,#ff7a00,#d43200);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:900;font-size:15px;flex-shrink:0;}
+.name-text{color:#ffffff;font-weight:700;font-size:14px;}
+.name-sub{color:#4a7090;font-size:12px;}
+.name-close{margin-left:auto;background:none;border:none;color:#2e4f68;font-size:20px;cursor:pointer;flex-shrink:0;padding:4px;}
+
+/* ── Setup screen ── */
+#screen-setup{padding:36px 0 60px;}
+.setup-hero{text-align:center;padding:0 20px 28px;}
+.setup-ball{font-size:56px;display:block;margin-bottom:12px;}
+.setup-title{font-family:‘Bebas Neue’,impact,sans-serif;font-size:46px;letter-spacing:.04em;color:#ffffff;line-height:1;}
+.setup-sub{color:#4a7090;font-size:14px;margin-top:8px;}
+.how-it-works{background:#0d1c2a;border:1px solid #1b3449;border-radius:14px;padding:18px;margin-top:12px;}
+.how-row{color:#4a7090;font-size:13px;line-height:1;padding:5px 0;display:flex;gap:8px;align-items:baseline;}
+.how-row b{color:#c0d8f0;}
+.how-row .num{color:#ff9030;font-family:‘Bebas Neue’,impact,sans-serif;font-size:16px;flex-shrink:0;}
+
+/* ── API key screen ── */
+#screen-apikey{padding:36px 20px 60px;}
+.api-hero{text-align:center;margin-bottom:28px;}
+.api-title{font-family:‘Bebas Neue’,impact,sans-serif;font-size:36px;color:#ffffff;letter-spacing:.04em;}
+.api-sub{color:#4a7090;font-size:14px;margin-top:6px;}
+.api-steps{background:#0d1c2a;border:1px solid #1b3449;border-radius:14px;padding:18px;margin-bottom:20px;}
+.api-step{display:flex;gap:12px;align-items:baseline;padding:6px 0;}
+.step-num{font-family:‘Bebas Neue’,impact,sans-serif;font-size:20px;color:#ff9030;flex-shrink:0;width:20px;}
+.step-text{color:#c0d8f0;font-size:14px;line-height:1.5;}
+.step-text a{color:#4fc3f7;text-decoration:none;}
+.step-text a:hover{text-decoration:underline;}
+
+/* ── Home screen ── */
+#screen-home{padding:60px 0;}
+.home-hero{text-align:center;padding:0 20px 36px;}
+
+/* ── Spinner ── */
+.spinner{width:22px;height:22px;border:2.5px solid #1b3449;border-top-color:#ff7a00;border-radius:50%;animation:spin .7s linear infinite;display:inline-block;}
+
+/* ── Join screen ── */
+#screen-join{padding:36px 0 60px;}
+
+/* ── Error ── */
+.err-box{background:#1a0606;border:1px solid #6a1515;border-radius:10px;padding:10px 14px;color:#ff8080;font-size:13px;font-weight:600;margin-top:8px;display:none;}
+.err-box.show{display:block;}
+</style>
+
+</head>
+<body>
+
+<div id="toast"></div>
+<div id="modal-bg"><div id="modal-box"></div></div>
+
+<!-- ══ SCREEN: API KEY SETUP ══ -->
+
+<div id="screen-apikey" class="screen">
+  <div style="max-width:480px;margin:0 auto;">
+    <div class="api-hero">
+      <div style="font-size:52px;margin-bottom:12px;">🔗</div>
+      <div class="api-title">ONE-TIME SETUP</div>
+      <div class="api-sub">Free cloud storage so everyone can play on their own phone</div>
+    </div>
+    <div class="api-steps">
+      <div style="color:#7aaccc;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;margin-bottom:12px;">Get your free JSONBin API key</div>
+      <div class="api-step"><div class="step-num">1</div><div class="step-text">Go to <a href="https://jsonbin.io" target="_blank">jsonbin.io</a> and click <b>Sign Up Free</b> — no credit card</div></div>
+      <div class="api-step"><div class="step-num">2</div><div class="step-text">After signing in, click your avatar → <b>API Keys</b></div></div>
+      <div class="api-step"><div class="step-num">3</div><div class="step-text">Copy your <b>Master Key</b> and paste it below</div></div>
+    </div>
+    <div class="card">
+      <label class="lbl">JSONBin Master Key</label>
+      <input id="api-key-inp" class="inp" type="text" placeholder="$2a$10$..." style="font-family:monospace;font-size:14px;letter-spacing:.02em;" autocomplete="off" autocorrect="off" spellcheck="false">
+      <div id="api-key-err" class="err-box">Please paste your JSONBin Master Key above.</div>
+      <button class="btn btn-orange" style="margin-top:14px;" onclick="saveApiKey()">Save & Continue →</button>
+    </div>
+    <p style="color:#2e4f68;font-size:12px;text-align:center;margin-top:14px;">Your key is saved on this device only and never shared.</p>
+  </div>
+</div>
+
+<!-- ══ SCREEN: HOME ══ -->
+
+<div id="screen-home" class="screen">
+  <div style="max-width:480px;margin:0 auto;padding:0 14px;">
+    <div class="home-hero">
+      <div style="font-size:60px;margin-bottom:12px;">🏀</div>
+      <div style="font-family:'Bebas Neue',impact,sans-serif;font-size:48px;color:#ffffff;letter-spacing:.04em;line-height:1;">NCAA SCRATCH-OFF</div>
+      <div style="color:#4a7090;font-size:14px;margin-top:8px;">Halftime &amp; Final · 10 lines · $50 pot each card</div>
+    </div>
+    <button class="btn btn-orange" style="margin-bottom:12px;" onclick="showSetup()">🏀 Create New Game</button>
+    <button class="btn btn-ghost" onclick="showJoin()">🔗 Join a Game</button>
+    <div style="margin-top:20px;text-align:center;">
+      <button onclick="clearApiKey()" style="background:none;border:none;color:#1e3248;font-size:12px;cursor:pointer;">Change API Key</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ SCREEN: JOIN ══ -->
+
+<div id="screen-join" class="screen">
+  <div style="max-width:480px;margin:0 auto;padding:0 14px;">
+    <div style="text-align:center;padding:20px 0 28px;">
+      <div style="font-size:40px;margin-bottom:10px;">🔗</div>
+      <div style="font-family:'Bebas Neue',impact,sans-serif;font-size:34px;color:#ffffff;letter-spacing:.04em;">JOIN A GAME</div>
+      <div style="color:#4a7090;font-size:14px;margin-top:6px;">Paste the game link shared by your host</div>
+    </div>
+    <div class="card">
+      <label class="lbl">Game Link or Bin ID</label>
+      <input id="join-inp" class="inp" type="text" placeholder="Paste link or ID here…" autocorrect="off" spellcheck="false">
+      <div id="join-err" class="err-box">Couldn't find that game — double-check the link.</div>
+      <button class="btn btn-orange" style="margin-top:14px;" onclick="joinFromInput()">Join Game →</button>
+    </div>
+    <button class="btn btn-ghost" style="margin-top:10px;" onclick="showHome()">← Back</button>
+  </div>
+</div>
+
+<!-- ══ SCREEN: GAME SETUP ══ -->
+
+<div id="screen-setup" class="screen">
+  <div style="max-width:480px;margin:0 auto;padding:0 14px;">
+    <div class="setup-hero">
+      <span class="setup-ball">🏀</span>
+      <div class="setup-title">NEW GAME</div>
+      <div class="setup-sub">Set up your scratch-off cards</div>
+    </div>
+    <div class="card">
+      <div style="display:flex;flex-direction:column;gap:16px;">
+        <div>
+          <label class="lbl">Game Name <span class="lbl-opt">(optional)</span></label>
+          <input id="s-name" class="inp" type="text" placeholder="NCAA Game Night 🏀">
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+          <div>
+            <label class="lbl">Team 1 <span class="lbl-opt">(opt.)</span></label>
+            <input id="s-t1" class="inp" type="text" placeholder="e.g. Duke">
+          </div>
+          <div>
+            <label class="lbl">Team 2 <span class="lbl-opt">(opt.)</span></label>
+            <input id="s-t2" class="inp" type="text" placeholder="e.g. UNC">
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+          <div>
+            <label class="lbl">$ Per Line</label>
+            <input id="s-price" class="inp inp-big" type="tel" placeholder="5" value="5">
+          </div>
+          <div>
+            <label class="lbl">Admin PIN <span style="color:#ff4040;font-size:10px;">required</span></label>
+            <input id="s-pin" class="inp inp-big inp-pin" type="tel" placeholder="1234" maxlength="6">
+          </div>
+        </div>
+        <div id="setup-err" class="err-box"></div>
+        <button class="btn btn-orange" onclick="createGame()">Create Game →</button>
+      </div>
+    </div>
+    <div class="how-it-works">
+      <div style="color:#7aaccc;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;margin-bottom:12px;">How It Works</div>
+      <div class="how-row"><span class="num">1</span><span><b>Share the link</b> — everyone joins on their own phone</span></div>
+      <div class="how-row"><span class="num">2</span><span><b>Players claim lines</b> on the Halftime &amp; Final cards</span></div>
+      <div class="how-row"><span class="num">3</span><span><b>Admin locks sign-ups</b> → numbers 0–9 are randomly assigned</span></div>
+      <div class="how-row"><span class="num">4</span><span><b>Admin scratches lines</b> one by one to reveal numbers</span></div>
+      <div class="how-row"><span class="num">5</span><span><b>Winning # =</b> ones digit of each team's score added together</span></div>
+    </div>
+    <button class="btn btn-ghost" style="margin-top:12px;" onclick="showHome()">← Back</button>
+  </div>
+</div>
+
+<!-- ══ SCREEN: GAME ══ -->
+
+<div id="screen-game" class="screen">
+  <div id="game-header">
+    <div class="wrap">
+      <div class="header-top">
+        <div>
+          <div class="header-title" id="h-name">NCAA Game Night</div>
+          <div class="header-vs" id="h-vs">Team 1 vs Team 2</div>
+        </div>
+        <div class="header-pot">
+          <div class="pot-amount" id="h-pot">$0</div>
+          <div class="pot-label">total pot</div>
+        </div>
+      </div>
+      <div class="header-bar">
+        <div id="h-status"></div>
+        <div class="header-actions">
+          <button class="icon-btn" onclick="loadGame(true)">↻ Sync</button>
+          <div id="h-admin-btn"></div>
+        </div>
+      </div>
+      <div class="tabs">
+        <button class="tab active" id="tab-half"  onclick="switchCard('half')" >🏀 Halftime</button>
+        <button class="tab"        id="tab-final" onclick="switchCard('final')">🏆 Final Score</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="wrap" style="padding-top:16px;">
+
+```
+<!-- stat bar -->
+<div class="stat-bar">
+  <span class="stat-bar-left" id="g-stats">0/10 lines claimed</span>
+  <span class="stat-bar-pot"  id="g-pot">Pot: $0</span>
+</div>
+
+<!-- name entry -->
+<div id="name-entry-row" style="display:flex;gap:8px;margin-bottom:12px;">
+  <input id="name-inp" class="inp" type="text" placeholder="Your name to claim lines…" style="flex:1;">
+  <button class="btn btn-orange btn-inline btn-sm" onclick="confirmName()">Go →</button>
+</div>
+<div id="name-bar" style="display:none;" class="name-bar">
+  <div class="name-avatar" id="name-avatar">?</div>
+  <div>
+    <div class="name-text" id="name-text">Player</div>
+    <div class="name-sub">Tap any open line to claim it on either card!</div>
+  </div>
+  <button class="name-close" onclick="clearName()">✕</button>
+</div>
+
+<!-- admin lock -->
+<div id="admin-lock-box" class="admin-box" style="display:none;">
+  <div class="admin-box-title">Admin Controls</div>
+  <button class="btn btn-purple" onclick="lockAndAssign()">🔒 Lock Sign-Ups &amp; Assign Numbers</button>
+  <div style="color:#2e4f68;font-size:11px;text-align:center;margin-top:8px;">Randomly assigns 0–9 to both cards</div>
+</div>
+
+<!-- admin reveal tip -->
+<div id="reveal-tip" class="reveal-tip" style="display:none;">
+  <span style="font-size:18px;">👆</span>
+  <div class="reveal-tip-text" id="reveal-tip-text">Tap any line to scratch it</div>
+</div>
+
+<!-- winner banner for active card -->
+<div id="winner-banner" class="winner-banner win-glow" style="display:none;">
+  <span class="winner-banner-emoji">🏆</span>
+  <div class="winner-banner-name" id="winner-banner-name">—</div>
+  <div class="winner-banner-sub"  id="winner-banner-sub">—</div>
+</div>
+
+<!-- lines list -->
+<div id="lines-list" style="margin-bottom:20px;"></div>
+
+<!-- score entry -->
+<div id="score-section" style="display:none;">
+  <div class="section-title">Score Entry</div>
+  <div id="score-half-box"  class="score-card"></div>
+  <div id="score-final-box" class="score-card"></div>
+</div>
+
+<!-- how to win -->
+<div class="card-inner" style="margin-bottom:14px;">
+  <div class="section-title">How to Win</div>
+  <div style="color:#7aaccc;font-size:13px;line-height:1.75;">
+    Winning # = (ones digit of <span id="hw-t1">Team 1</span>) + (ones digit of <span id="hw-t2">Team 2</span>), mod 10
+  </div>
+  <div style="color:#2e4f68;font-size:12px;margin-top:6px;line-height:1.7;">
+    Example: 72–65 → 2+5 = <b style="color:#ff9030;">7</b> wins &nbsp;·&nbsp; 88–75 → 8+5=13 → <b style="color:#ff9030;">3</b> wins
+  </div>
+</div>
+
+<!-- share -->
+<div id="share-section" class="share-box" style="display:none;margin-bottom:14px;">
+  <div class="section-title">Share This Game</div>
+  <div class="share-url" id="share-url">—</div>
+  <div style="display:flex;gap:8px;">
+    <button class="btn btn-ghost btn-sm" style="flex:1;" onclick="copyLink()">📋 Copy Link</button>
+    <button class="btn btn-ghost btn-sm" style="flex:1;" onclick="shareLink()">📤 Share</button>
+  </div>
+</div>
+
+<!-- admin reset -->
+<div id="admin-reset" style="display:none;margin-bottom:14px;">
+  <button class="btn btn-red btn-sm" onclick="confirmReset()">🗑 Delete &amp; Reset Game</button>
+</div>
+```
+
+  </div>
+</div>
+
+<script>
+/* ═══════════════════════════════════════════════
+   CONSTANTS & STATE
+═══════════════════════════════════════════════ */
+const JBIN = 'https://api.jsonbin.io/v3';
+const LINE_COLORS = ['#ff4d4d','#ff8c00','#ffd700','#4caf50','#00bcd4','#2196f3','#9c27b0','#e91e63','#00e5ff','#76ff03'];
+
+let S = {
+  apiKey : localStorage.getItem('ncaa_key') || '',
+  binId  : '',
+  game   : null,
+  isAdmin: false,
+  card   : 'half',
+  myName : '',
+  scratching : null,
+  freshReveal: null,
+  pollTimer  : null,
+  saving     : false,
+};
+
+/* ═══════════════════════════════════════════════
+   UTILITY
+═══════════════════════════════════════════════ */
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length-1; i > 0; i--) {
+    const j = Math.floor(Math.random()*(i+1));
+    [a[i],a[j]] = [a[j],a[i]];
+  }
+  return a;
+}
+function makeLines() {
+  return Array.from({length:10},(_,i)=>({id:i,playerName:'',number:null,revealed:false}));
+}
+function getWinNum(s1, s2) {
+  const n1=parseInt(s1), n2=parseInt(s2);
+  if (isNaN(n1)||isNaN(n2)) return null;
+  return (n1%10 + n2%10) % 10;
+}
+function computeWinners(g) {
+  for (const key of ['half','final']) {
+    const wn = getWinNum(g[key].score.t1, g[key].score.t2);
+    if (wn !== null) {
+      const w = g[key].lines.find(l => l.revealed && l.number === wn);
+      g[key].winnerId = (w !== undefined) ? w.id : null;
+    } else {
+      g[key].winnerId = null;
+    }
+  }
+  return g;
+}
+function totalPot(g) {
+  const h = g.half.lines.filter(l=>l.playerName).length;
+  const f = g.final.lines.filter(l=>l.playerName).length;
+  return (h+f) * g.pricePerLine;
+}
+function cardPot(g, key) {
+  return g[key].lines.filter(l=>l.playerName).length * g.pricePerLine;
+}
+function el(id) { return document.getElementById(id); }
+
+/* ═══════════════════════════════════════════════
+   TOAST
+═══════════════════════════════════════════════ */
+let toastTimer;
+function toast(msg, type='info') {
+  const t = el('toast');
+  t.textContent = msg;
+  t.className = `show ${type}`;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=>{ t.className=''; }, 3400);
+}
+
+/* ═══════════════════════════════════════════════
+   MODAL
+═══════════════════════════════════════════════ */
+function openModal(html) {
+  el('modal-box').innerHTML = html;
+  el('modal-bg').className = 'open';
+}
+function closeModal() {
+  el('modal-bg').className = '';
+}
+el('modal-bg').addEventListener('click', e => { if(e.target===el('modal-bg')) closeModal(); });
+
+/* ═══════════════════════════════════════════════
+   SCREEN NAV
+═══════════════════════════════════════════════ */
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  el(id).classList.add('active');
+  window.scrollTo(0,0);
+}
+function showHome()  { showScreen('screen-home'); }
+function showJoin()  { showScreen('screen-join'); el('join-inp').value=''; el('join-err').className='err-box'; }
+function showSetup() { showScreen('screen-setup'); }
+
+/* ═══════════════════════════════════════════════
+   API KEY
+═══════════════════════════════════════════════ */
+function saveApiKey() {
+  const k = el('api-key-inp').value.trim();
+  if (!k) { el('api-key-err').className='err-box show'; return; }
+  el('api-key-err').className='err-box';
+  S.apiKey = k;
+  localStorage.setItem('ncaa_key', k);
+  toast('API key saved! ✓','success');
+  showHome();
+}
+function clearApiKey() {
+  localStorage.removeItem('ncaa_key');
+  S.apiKey='';
+  showScreen('screen-apikey');
+}
+
+/* ═══════════════════════════════════════════════
+   JSONBIN API
+═══════════════════════════════════════════════ */
+async function createBin(data) {
+  const r = await fetch(`${JBIN}/b`, {
+    method:'POST',
+    headers:{'Content-Type':'application/json','X-Master-Key':S.apiKey,'X-Bin-Private':'false'},
+    body: JSON.stringify(data)
+  });
+  if (!r.ok) throw new Error('Create failed: ' + r.status);
+  const j = await r.json();
+  return j.metadata.id;
+}
+async function readBin(id) {
+  const r = await fetch(`${JBIN}/b/${id}/latest`, {
+    headers:{'X-Master-Key':S.apiKey}
+  });
+  if (!r.ok) throw new Error('Read failed: ' + r.status);
+  const j = await r.json();
+  return j.record;
+}
+async function writeBin(id, data) {
+  const r = await fetch(`${JBIN}/b/${id}`, {
+    method:'PUT',
+    headers:{'Content-Type':'application/json','X-Master-Key':S.apiKey},
+    body: JSON.stringify(data)
+  });
+  if (!r.ok) throw new Error('Write failed: ' + r.status);
+  return true;
+}
+
+/* ═══════════════════════════════════════════════
+   CREATE GAME
+═══════════════════════════════════════════════ */
+async function createGame() {
+  const pin = el('s-pin').value.trim();
+  if (!pin || pin.length < 4) {
+    const eb = el('setup-err');
+    eb.textContent = '⚠️ Please set a 4-digit Admin PIN.';
+    eb.className = 'err-box show';
+    return;
+  }
+  el('setup-err').className = 'err-box';
+
+  const g = {
+    gameName    : el('s-name').value.trim() || 'NCAA Game Night',
+    team1       : el('s-t1').value.trim()   || 'Team 1',
+    team2       : el('s-t2').value.trim()   || 'Team 2',
+    pricePerLine: Number(el('s-price').value) || 5,
+    adminPin    : pin,
+    status      : 'signup',
+    half  : {lines:makeLines(), score:{t1:'',t2:''}, winnerId:null},
+    final : {lines:makeLines(), score:{t1:'',t2:''}, winnerId:null},
+  };
+
+  toast('Creating game…','info');
+  try {
+    const id = await createBin(g);
+    S.binId   = id;
+    S.game    = g;
+    S.isAdmin = true;
+    startGame();
+    toast('🏀 Game created! Share the link with everyone.','success');
+  } catch(e) {
+    toast('❌ Could not create game. Check your API key.','error');
+    console.error(e);
+  }
+}
+
+/* ═══════════════════════════════════════════════
+   JOIN GAME
+═══════════════════════════════════════════════ */
+async function joinFromInput() {
+  let raw = el('join-inp').value.trim();
+  // Extract bin ID from URL if needed
+  const m = raw.match(/[?&]bin=([a-f0-9]+)/i);
+  const id = m ? m[1] : raw.replace(/[^a-f0-9]/gi,'');
+  if (!id || id.length < 20) {
+    el('join-err').className='err-box show';
+    return;
+  }
+  el('join-err').className='err-box';
+  toast('Loading game…','info');
+  try {
+    const g = await readBin(id);
+    S.binId = id;
+    S.game  = g;
+    S.isAdmin = false;
+    startGame();
+  } catch(e) {
+    el('join-err').className='err-box show';
+    toast('❌ Game not found.','error');
+  }
+}
+
+async function joinFromUrl(id) {
+  try {
+    const g = await readBin(id);
+    S.binId = id;
+    S.game  = g;
+    S.isAdmin = false;
+    startGame();
+  } catch(e) {
+    toast('❌ Could not load game from URL.','error');
+    showHome();
+  }
+}
+
+/* ═══════════════════════════════════════════════
+   GAME START & POLL
+═══════════════════════════════════════════════ */
+function startGame() {
+  showScreen('screen-game');
+  renderGame();
+  startPolling();
+}
+
+function startPolling() {
+  stopPolling();
+  S.pollTimer = setInterval(()=>loadGame(false), 5000);
+}
+function stopPolling() {
+  if (S.pollTimer) clearInterval(S.pollTimer);
+  S.pollTimer = null;
+}
+
+async function loadGame(showToast) {
+  if (S.saving) return;
+  try {
+    const g = await readBin(S.binId);
+    S.game = g;
+    renderGame();
+    if (showToast) toast('Synced ✓','success');
+  } catch(e) {
+    if (showToast) toast('Sync failed','error');
+  }
+}
+
+async function saveGame(g) {
+  S.saving = true;
+  S.game   = g;
+  renderGame();
+  try {
+    await writeBin(S.binId, g);
+  } catch(e) {
+    toast('⚠️ Save failed — try again','error');
+  }
+  S.saving = false;
+}
+
+/* ═══════════════════════════════════════════════
+   GAME ACTIONS
+═══════════════════════════════════════════════ */
+function confirmName() {
+  const n = el('name-inp').value.trim();
+  if (!n) { toast('Enter your name first!','error'); return; }
+  S.myName = n;
+  renderGame();
+  toast(`Welcome, ${n}! Tap any open line to claim it. 👋`,'success');
+}
+function clearName() { S.myName=''; renderGame(); }
+
+async function claimLine(cardKey, lineId) {
+  if (!S.myName)                                    { toast('Set your name first!','error'); return; }
+  if (S.game.status !== 'signup')                   { toast('Sign-ups are closed','error'); return; }
+  if (S.game[cardKey].lines[lineId].playerName)     { toast('Already taken!','error'); return; }
+  const g = JSON.parse(JSON.stringify(S.game));
+  g[cardKey].lines[lineId].playerName = S.myName;
+  await saveGame(g);
+  toast(`✅ ${cardKey==='half'?'Halftime':'Final'} line ${lineId+1} is yours!`,'success');
+}
+
+async function lockAndAssign() {
+  const hNums = shuffle([0,1,2,3,4,5,6,7,8,9]);
+  const fNums = shuffle([0,1,2,3,4,5,6,7,8,9]);
+  const g = JSON.parse(JSON.stringify(S.game));
+  g.status = 'reveal';
+  g.half.lines  = g.half.lines.map((l,i)  => ({...l, number:hNums[i]}));
+  g.final.lines = g.final.lines.map((l,i) => ({...l, number:fNums[i]}));
+  await saveGame(g);
+  toast('🔒 Numbers assigned! Start scratching!','success');
+}
+
+async function revealLine(cardKey, lineId) {
+  if (!S.isAdmin) return;
+  if (S.game[cardKey].lines[lineId].revealed) return;
+  if (S.scratching) return;
+  const key = `${cardKey}-${lineId}`;
+  S.scratching = key;
+  renderGame(); // show scratch animation
+  await new Promise(r=>setTimeout(r,500));
+  const g = JSON.parse(JSON.stringify(S.game));
+  g[cardKey].lines[lineId].revealed = true;
+  computeWinners(g);
+  S.scratching  = null;
+  S.freshReveal = key;
+  await saveGame(g);
+  setTimeout(()=>{ S.freshReveal=null; renderGame(); }, 2200);
+}
+
+async function updateScore(cardKey, team, val) {
+  const g = JSON.parse(JSON.stringify(S.game));
+  g[cardKey].score[team] = val.replace(/\D/g,'');
+  computeWinners(g);
+  await saveGame(g);
+}
+
+function switchCard(c) {
+  S.card = c;
+  el('tab-half') .className = 'tab' + (c==='half'  ? ' active' : '');
+  el('tab-final').className = 'tab' + (c==='final' ? ' active' : '');
+  renderGame();
+}
+
+/* ═══════════════════════════════════════════════
+   ADMIN
+═══════════════════════════════════════════════ */
+function promptAdmin() {
+  openModal(`
+    <div class="modal-icon">🔑</div>
+    <div class="modal-title">ADMIN LOGIN</div>
+    <input id="pin-inp" class="inp inp-pin" type="tel" placeholder="PIN" maxlength="6" autofocus>
+    <div id="pin-err" style="color:#ff7070;font-size:13px;font-weight:600;text-align:center;margin-top:8px;display:none;">Wrong PIN</div>
+    <div class="btn-row" style="margin-top:14px;">
+      <button class="btn btn-ghost" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-orange" onclick="checkPin()">Login</button>
+    </div>
+  `);
+  setTimeout(()=>{ const i=el('pin-inp'); if(i) i.focus(); },100);
+}
+function checkPin() {
+  const p = el('pin-inp').value;
+  if (p === S.game.adminPin) {
+    S.isAdmin = true;
+    closeModal();
+    renderGame();
+    toast('🔑 Admin mode on!','success');
+  } else {
+    el('pin-err').style.display='block';
+  }
+}
+
+function confirmReset() {
+  openModal(`
+    <div class="modal-icon">⚠️</div>
+    <div class="modal-title">DELETE GAME?</div>
+    <p style="color:#6a9ab8;font-size:14px;text-align:center;margin-bottom:20px;">This removes the game for all players.</p>
+    <div class="btn-row">
+      <button class="btn btn-ghost" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-red" onclick="resetGame()">Delete</button>
+    </div>
+  `);
+}
+async function resetGame() {
+  closeModal();
+  stopPolling();
+  // Clear the bin with empty marker
+  try { await writeBin(S.binId, {deleted:true}); } catch(e){}
+  S.game=null; S.binId=''; S.isAdmin=false; S.myName='';
+  showHome();
+}
+
+/* ═══════════════════════════════════════════════
+   SHARE
+═══════════════════════════════════════════════ */
+function gameUrl() {
+  return `${location.origin}${location.pathname}?bin=${S.binId}`;
+}
+function copyLink() {
+  navigator.clipboard.writeText(gameUrl()).then(()=>toast('Link copied!','success'));
+}
+function shareLink() {
+  const url = gameUrl();
+  if (navigator.share) {
+    navigator.share({ title:'Join my NCAA Scratch-Off!', text:'Tap to join the game:', url });
+  } else {
+    copyLink();
+  }
+}
+
+/* ═══════════════════════════════════════════════
+   RENDER
+═══════════════════════════════════════════════ */
+function renderGame() {
+  const g = S.game;
+  if (!g) return;
+  const ck = S.card;
+  const ac = g[ck]; // active card
+
+  // Header
+  el('h-name').textContent = g.gameName;
+  el('h-vs').textContent   = `${g.team1} vs ${g.team2}`;
+  el('h-pot').textContent  = `$${totalPot(g)}`;
+
+  // Status pill
+  const pillMap = {
+    signup : `<div class="pill pill-signup"><div class="pill-dot"></div>Sign-Up Open</div>`,
+    reveal : `<div class="pill pill-reveal"><div class="pill-dot"></div>Scratch &amp; Reveal</div>`,
+    complete:`<div class="pill pill-done"><div class="pill-dot"></div>Game Complete</div>`,
+  };
+  el('h-status').innerHTML = pillMap[g.status] || pillMap.signup;
+
+  // Admin btn
+  el('h-admin-btn').innerHTML = S.isAdmin
+    ? `<div class="admin-badge">🔑 Admin</div>`
+    : `<button class="icon-btn" onclick="promptAdmin()">🔑 Admin</button>`;
+
+  // Tab badges
+  const hW = g.half.winnerId  != null ? ' 🎉' : '';
+  const fW = g.final.winnerId != null ? ' 🎉' : '';
+  el('tab-half').textContent  = '🏀 Halftime'  + hW;
+  el('tab-final').textContent = '🏆 Final Score' + fW;
+  el('tab-half') .className = 'tab' + (ck==='half'  ? ' active' : '');
+  el('tab-final').className = 'tab' + (ck==='final' ? ' active' : '');
+
+  // Stat bar
+  const claimed = ac.lines.filter(l=>l.playerName).length;
+  el('g-stats').textContent = `${claimed}/10 lines · $${g.pricePerLine}/line`;
+  el('g-pot').textContent   = `Pot: $${cardPot(g,ck)}`;
+
+  // Name UI
+  if (g.status === 'signup') {
+    if (S.myName) {
+      el('name-entry-row').style.display = 'none';
+      el('name-bar').style.display       = 'flex';
+      el('name-avatar').textContent      = S.myName[0].toUpperCase();
+      el('name-text').textContent        = `Playing as: ${S.myName}`;
+    } else {
+      el('name-entry-row').style.display = 'flex';
+      el('name-bar').style.display       = 'none';
+    }
+  } else {
+    el('name-entry-row').style.display = 'none';
+    el('name-bar').style.display       = 'none';
+  }
+
+  // Admin lock box
+  el('admin-lock-box').style.display = (g.status==='signup' && S.isAdmin) ? 'block' : 'none';
+
+  // Reveal tip
+  if (g.status==='reveal' && S.isAdmin) {
+    el('reveal-tip').style.display = 'flex';
+    const revd = ac.lines.filter(l=>l.revealed).length;
+    el('reveal-tip-text').textContent = `Tap any line to scratch it · ${revd}/10 revealed`;
+  } else {
+    el('reveal-tip').style.display = 'none';
+  }
+
+  // Winner banner
+  const winId = ac.winnerId;
+  if (winId != null) {
+    const winner = ac.lines[winId];
+    el('winner-banner').style.display   = 'block';
+    el('winner-banner-name').textContent = `${winner.playerName} WINS!`;
+    el('winner-banner-sub').textContent  = `${ck==='half'?'Halftime':'Final'} card · $${cardPot(g,ck)} 🎉`;
+  } else {
+    el('winner-banner').style.display = 'none';
+  }
+
+  // Lines
+  renderLines(g, ck);
+
+  // Score section
+  if (g.status === 'reveal') {
+    el('score-section').style.display = 'block';
+    renderScoreBox('score-half-box',  g, 'half');
+    renderScoreBox('score-final-box', g, 'final');
+  } else {
+    el('score-section').style.display = 'none';
+  }
+
+  // How to win team names
+  el('hw-t1').textContent = g.team1;
+  el('hw-t2').textContent = g.team2;
+
+  // Share
+  if (S.isAdmin) {
+    el('share-section').style.display = 'block';
+    el('share-url').textContent = gameUrl();
+    el('admin-reset').style.display = 'block';
+  } else {
+    el('share-section').style.display = 'none';
+    el('admin-reset').style.display   = 'none';
+  }
+}
+
+function renderLines(g, ck) {
+  const ac = g[ck];
+  const list = el('lines-list');
+  list.innerHTML = '';
+
+  ac.lines.forEach((line,i) => {
+    const color    = LINE_COLORS[i];
+    const scrKey   = `${ck}-${line.id}`;
+    const isScratch = S.scratching === scrKey;
+    const isFresh   = S.freshReveal === scrKey;
+    const isWinner  = ac.winnerId === line.id;
+    const canClaim  = g.status==='signup' && !line.playerName && S.myName;
+    const canReveal = g.status==='reveal'  && !line.revealed   && S.isAdmin && !S.scratching;
+    const clickable = canClaim || canReveal;
+
+    const div = document.createElement('div');
+    div.className = 'line-item' + (clickable?' clickable':'') + (isWinner?' winner-line win-glow':'');
+    div.style.background = isWinner ? 'linear-gradient(135deg,#150e00,#221600)' : '#101f30';
+    div.style.borderColor = isWinner ? '#ffd700' : (canClaim||canReveal) ? color+'66' : '#1b3449';
+
+    if (clickable) {
+      div.addEventListener('click', () => {
+        if (canClaim)  claimLine(ck, line.id);
+        if (canReveal) revealLine(ck, line.id);
+      });
+    }
+
+    // Badge
+    const badge = `<div class="line-num" style="background:${line.playerName?color:'#1b3449'}">${i+1}</div>`;
+
+    // Info
+    let info;
+    if (line.playerName) {
+      info = `<div class="line-info">
+        <div class="line-player">${line.playerName}</div>
+        ${isWinner ? '<div class="line-win-tag">🏆 WINNER!</div>' : ''}
+      </div>`;
+    } else {
+      const emptyLabel = g.status==='signup'
+        ? (S.myName ? `<span style="color:${color}">✋ Tap to claim</span>` : '— Open —')
+        : 'Open Line';
+      info = `<div class="line-info"><div class="line-open" style="color:${canClaim?color:'#2e4f68'}">${emptyLabel}</div></div>`;
+    }
+
+    // Scratch box
+    let scratchFace;
+    if (g.status === 'reveal') {
+      if (line.revealed) {
+        const bg = isWinner
+          ? `linear-gradient(135deg,#ffd700,#c43300)`
+          : `linear-gradient(135deg,${color},${color}aa)`;
+        scratchFace = `<div class="scratch-face scratch-revealed ${isFresh?'pop-in':''}" style="background:${bg}">
+          <span class="scratch-number">${line.number}</span>
+        </div>`;
+      } else if (isScratch) {
+        scratchFace = `<div class="scratch-face shimmer scratch"></div>`;
+      } else {
+        const qColor = canReveal ? '#3a6080' : '#1e3248';
+        const qBg    = canReveal ? '#1c3040' : '#081420';
+        const qBdr   = canReveal ? 'dashed'  : 'solid';
+        scratchFace = `<div class="scratch-face scratch-hidden" style="background:${qBg};border:2px ${qBdr} ${qColor};">
+          <span class="scratch-q" style="color:${qColor}">${canReveal?'?':'–'}</span>
+        </div>`;
+      }
+    } else {
+      const priceBg  = line.playerName ? color+'22' : '#081420';
+      const priceBdr = line.playerName ? color+'55' : '#1b3449';
+      const priceCol = line.playerName ? color       : '#2e4f68';
+      scratchFace = `<div class="scratch-face scratch-hidden" style="background:${priceBg};border:1px solid ${priceBdr};">
+        <span class="scratch-price" style="color:${priceCol}">$${g.pricePerLine}</span>
+      </div>`;
+    }
+
+    div.innerHTML = `${badge}${info}<div class="scratch-box">${scratchFace}</div>`;
+    list.appendChild(div);
+  });
+}
+
+function renderScoreBox(elId, g, key) {
+  const s   = g[key];
+  const wn  = getWinNum(s.score.t1, s.score.t2);
+  const d1  = s.score.t1 !== '' ? parseInt(s.score.t1) % 10 : '–';
+  const d2  = s.score.t2 !== '' ? parseInt(s.score.t2) % 10 : '–';
+  const label = key==='half' ? '🏀 Halftime Score' : '🏆 Final Score';
+  const winner = s.winnerId != null ? s.lines[s.winnerId] : null;
+
+  let calcHtml = '';
+  if (wn !== null) {
+    calcHtml = `
+      <div class="score-calc">
+        <span class="calc-num">${d1}</span>
+        <span class="calc-op">+</span>
+        <span class="calc-num">${d2}</span>
+        <span class="calc-eq">=</span>
+        <span class="calc-result">${wn}</span>
+        <span class="calc-wins">WINS</span>
+      </div>`;
+  } else if (s.score.t1!=='' || s.score.t2!=='') {
+    calcHtml = `<div class="score-calc" style="flex-direction:column;gap:4px;">
+      <span style="color:#4a7090;font-size:13px;">Enter both scores to see winning number</span>
+    </div>`;
+  }
+
+  let winnerHtml = '';
+  if (winner) {
+    winnerHtml = `<div class="winner-box win-glow">
+      <span class="winner-emoji">🏆</span>
+      <div class="winner-name">${winner.playerName} WINS!</div>
+      <div class="winner-sub">$${cardPot(g,key)} · ${key==='half'?'Halftime':'Final'} card</div>
+    </div>`;
+  }
+
+  el(elId).innerHTML = `
+    <div class="score-head">
+      <div class="score-title">${label}</div>
+      ${wn!==null ? `<div class="win-num-badge">WIN&nbsp;#&nbsp;${wn}</div>` : ''}
+    </div>
+    <div class="score-inputs">
+      <div>
+        <div class="score-team">${g.team1}</div>
+        <input class="inp-score" type="tel" placeholder="0" value="${s.score.t1}"
+          oninput="updateScore('${key}','t1',this.value)" maxlength="3">
+      </div>
+      <div class="score-vs">—</div>
+      <div>
+        <div class="score-team">${g.team2}</div>
+        <input class="inp-score" type="tel" placeholder="0" value="${s.score.t2}"
+          oninput="updateScore('${key}','t2',this.value)" maxlength="3">
+      </div>
+    </div>
+    ${calcHtml}
+    ${winnerHtml}
+  `;
+}
+
+/* ═══════════════════════════════════════════════
+   INIT
+═══════════════════════════════════════════════ */
+function init() {
+  // Check for ?bin= in URL
+  const params = new URLSearchParams(location.search);
+  const binId  = params.get('bin');
+
+  if (!S.apiKey) {
+    showScreen('screen-apikey');
+    return;
+  }
+
+  if (binId) {
+    showScreen('screen-game');
+    el('h-name').textContent = 'Loading…';
+    joinFromUrl(binId);
+    return;
+  }
+
+  showHome();
+}
+
+init();
+</script>
+
+</body>
+</html>
