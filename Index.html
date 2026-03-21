@@ -86,18 +86,20 @@ input::placeholder{color:#2e4f68;}
 .pill-done .pill-dot{background:#ffd700;}
 
 /* ── Header ── */
-#game-header{background:linear-gradient(180deg,#080f18 0%,#060e17 100%);border-bottom:1px solid #1b3449;padding:16px 14px 0;position:sticky;top:0;z-index:100;}
+#game-header{background:linear-gradient(180deg,#080f18 0%,#060e17 100%);border-bottom:1px solid #1b3449;padding:10px 14px 0;position:sticky;top:0;z-index:100;}
 #game-header .wrap{padding-bottom:0;}
-.header-top{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:10px;}
-.header-title{font-family:‘Bebas Neue’,impact,sans-serif;font-size:22px;letter-spacing:.05em;color:#ffffff;}
-.header-vs{color:#4a7090;font-size:13px;margin-top:2px;}
+.header-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;}
+.header-vs-big{font-family:‘Bebas Neue’,impact,sans-serif;font-size:28px;letter-spacing:.06em;color:#ffffff;line-height:1;}
+.header-game-name{color:#7aaccc;font-size:12px;margin-top:2px;font-weight:600;}
 .header-pot{text-align:right;}
-.pot-amount{font-family:‘Bebas Neue’,impact,sans-serif;font-size:28px;color:#00e676;line-height:1;}
-.pot-label{color:#2e4f68;font-size:11px;}
-.header-bar{display:flex;align-items:center;justify-content:space-between;padding-bottom:12px;}
-.header-actions{display:flex;gap:8px;align-items:center;}
-.icon-btn{background:none;border:1px solid #1b3449;border-radius:8px;padding:5px 10px;color:#4a7090;font-size:12px;font-family:‘DM Sans’,sans-serif;cursor:pointer;}
+.pot-amount{font-family:‘Bebas Neue’,impact,sans-serif;font-size:26px;color:#00e676;line-height:1;}
+.pot-label{color:#6aaccc;font-size:11px;}
+.header-bar{display:flex;align-items:center;justify-content:space-between;padding-bottom:8px;}
+.header-actions{display:flex;gap:6px;align-items:center;}
+.icon-btn{background:none;border:1px solid #1b3449;border-radius:8px;padding:4px 9px;color:#7aaccc;font-size:12px;font-family:‘DM Sans’,sans-serif;cursor:pointer;}
 .admin-badge{background:#1a1000;border:1px solid #806000;border-radius:8px;padding:4px 10px;color:#ffd700;font-size:12px;font-weight:700;}
+/* Inline stat in header bar — replaces separate stat bar */
+.header-stat{color:#7aaccc;font-size:12px;font-weight:700;}
 
 /* ── Score section — fully reworked for contrast ── */
 .score-card{background:#081420;border:2px solid #1b3449;border-radius:16px;padding:20px;margin-bottom:12px;}
@@ -106,7 +108,7 @@ input::placeholder{color:#2e4f68;}
 .win-num-badge{background:#200e00;border:2px solid #ff7a00;border-radius:100px;padding:5px 14px;font-family:‘Bebas Neue’,impact,sans-serif;font-size:20px;color:#ff9030;letter-spacing:.06em;}
 .score-inputs{display:grid;grid-template-columns:1fr 36px 1fr;gap:10px;align-items:end;}
 .score-team{color:#9dcce8;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;margin-bottom:7px;}
-.score-vs{color:#2e4f68;font-weight:700;text-align:center;padding-bottom:18px;font-size:22px;}
+.score-vs{color:#4a7090;font-weight:700;text-align:center;padding-bottom:18px;font-size:22px;}
 /* Winning number calculation — high contrast */
 .score-calc{margin-top:14px;background:#04101a;border:1px solid #1b3449;border-radius:12px;padding:14px 18px;display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;}
 .calc-num{font-family:‘Bebas Neue’,impact,sans-serif;font-size:34px;color:#ffffff;line-height:1;}
@@ -118,32 +120,32 @@ input::placeholder{color:#2e4f68;}
 .winner-box{margin-top:14px;background:#140e00;border:2px solid #ffd700;border-radius:12px;padding:16px;text-align:center;}
 .winner-emoji{font-size:28px;display:block;margin-bottom:6px;}
 .winner-name{font-family:‘Bebas Neue’,impact,sans-serif;font-size:30px;color:#ffd700;letter-spacing:.04em;line-height:1.1;}
-.winner-sub{color:#c8a000;font-size:13px;font-weight:600;margin-top:5px;}
+.winner-sub{color:#f0c830;font-size:13px;font-weight:700;margin-top:5px;}
 
 /* ── Line items ── */
-.line-item{display:flex;align-items:center;gap:12px;border-radius:14px;padding:12px 14px;border:2px solid #1b3449;background:#101f30;margin-bottom:8px;min-height:70px;transition:border-color .2s,background .2s;}
+.line-item{display:flex;align-items:center;gap:10px;border-radius:10px;padding:6px 10px;border:1.5px solid #1b3449;background:#101f30;margin-bottom:5px;min-height:0;transition:border-color .15s,background .15s;}
 .line-item.clickable{cursor:pointer;}
-.line-item.clickable:active{opacity:.85;}
+.line-item.clickable:active{opacity:.82;}
 .line-item.winner-line{background:linear-gradient(135deg,#150e00,#221600);border-color:#ffd700;}
 .line-info{flex:1;min-width:0;}
-.line-player{color:#ffffff;font-weight:800;font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
-.line-open{font-weight:600;font-size:14px;}
-.line-win-tag{color:#ffd700;font-size:11px;font-weight:700;margin-top:2px;}
-.scratch-box{width:68px;height:68px;border-radius:12px;flex-shrink:0;position:relative;overflow:hidden;}
-.scratch-face{position:absolute;inset:0;border-radius:12px;display:flex;align-items:center;justify-content:center;font-family:‘Bebas Neue’,impact,sans-serif;}
-.scratch-number{font-size:38px;color:#fff;}
-.scratch-price{font-size:16px;}
-.scratch-q{font-size:32px;}
+.line-player{color:#ffffff;font-weight:800;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.2;}
+.line-open{font-weight:700;font-size:14px;}
+.line-win-tag{color:#ffd700;font-size:10px;font-weight:700;margin-top:1px;}
+.scratch-box{width:44px;height:44px;border-radius:8px;flex-shrink:0;position:relative;overflow:hidden;}
+.scratch-face{position:absolute;inset:0;border-radius:8px;display:flex;align-items:center;justify-content:center;font-family:‘Bebas Neue’,impact,sans-serif;}
+.scratch-number{font-size:26px;color:#fff;line-height:1;}
+.scratch-price{font-size:13px;font-weight:700;}
+.scratch-q{font-size:22px;}
 
 /* ── Winner banner ── */
 .winner-banner{background:linear-gradient(135deg,#150e00,#221600);border:2px solid #ffd700;border-radius:16px;padding:20px;text-align:center;margin-bottom:12px;}
 .winner-banner-emoji{font-size:40px;display:block;margin-bottom:8px;}
 .winner-banner-name{font-family:‘Bebas Neue’,impact,sans-serif;font-size:36px;color:#ffd700;letter-spacing:.04em;}
-.winner-banner-sub{color:#c8a000;font-size:14px;font-weight:600;margin-top:6px;}
+.winner-banner-sub{color:#f0c830;font-size:14px;font-weight:600;margin-top:6px;}
 
 /* ── Admin box ── */
 .admin-box{background:#0e1a08;border:1px solid #2a4a10;border-radius:14px;padding:16px;margin-bottom:12px;}
-.admin-box-title{color:#ffd700;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;margin-bottom:10px;}
+.admin-box-title{color:#ffc840;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;margin-bottom:10px;}
 
 /* ── Reveal tip ── */
 .reveal-tip{background:#061a0a;border:1px solid #1a4a1a;border-radius:10px;padding:10px 14px;margin-bottom:12px;display:flex;align-items:center;gap:10px;}
@@ -167,11 +169,6 @@ input::placeholder{color:#2e4f68;}
 #toast.success{background:#061a0a;color:#00e676;border:1px solid #006630;}
 #toast.error  {background:#1a0606;color:#ff7070;border:1px solid #7a1515;}
 
-/* ── Stat bar ── */
-.stat-bar{display:flex;justify-content:space-between;align-items:center;background:#0d1c2a;border:1px solid #1b3449;border-radius:12px;padding:10px 16px;margin-bottom:12px;}
-.stat-bar-left{color:#4a7090;font-size:13px;}
-.stat-bar-pot{color:#00e676;font-weight:800;font-size:15px;}
-
 /* ── Name bar ── */
 .name-bar{background:#0d1c2a;border:1px solid #1b3449;border-radius:12px;padding:10px 14px;margin-bottom:12px;display:flex;align-items:center;gap:10px;}
 .name-avatar{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,#ff7a00,#d43200);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:900;font-size:15px;flex-shrink:0;}
@@ -186,7 +183,7 @@ input::placeholder{color:#2e4f68;}
 .setup-title{font-family:‘Bebas Neue’,impact,sans-serif;font-size:46px;letter-spacing:.04em;color:#ffffff;line-height:1;}
 .setup-sub{color:#4a7090;font-size:14px;margin-top:8px;}
 .how-it-works{background:#0d1c2a;border:1px solid #1b3449;border-radius:14px;padding:18px;margin-top:12px;}
-.how-row{color:#4a7090;font-size:13px;line-height:1;padding:5px 0;display:flex;gap:8px;align-items:baseline;}
+.how-row{color:#7aaccc;font-size:13px;line-height:1;padding:5px 0;display:flex;gap:8px;align-items:baseline;}
 .how-row b{color:#c0d8f0;}
 .how-row .num{color:#ff9030;font-family:‘Bebas Neue’,impact,sans-serif;font-size:16px;flex-shrink:0;}
 
@@ -313,9 +310,9 @@ input::placeholder{color:#2e4f68;}
   <div id="game-header">
     <div class="wrap">
       <div class="header-top">
-        <div>
-          <div class="header-title" id="h-name">NCAA Game Night</div>
-          <div class="header-vs" id="h-vs">Team 1 vs Team 2</div>
+        <div style="flex:1;min-width:0;">
+          <div class="header-vs-big" id="h-vs">Team 1 vs Team 2</div>
+          <div class="header-game-name" id="h-name">NCAA Game Night</div>
         </div>
         <div class="header-pot">
           <div class="pot-amount" id="h-pot">$0</div>
@@ -323,28 +320,21 @@ input::placeholder{color:#2e4f68;}
         </div>
       </div>
       <div class="header-bar">
-        <div id="h-status"></div>
+        <div style="display:flex;align-items:center;gap:10px;">
+          <div id="h-status"></div>
+          <span class="header-stat" id="g-stats"></span>
+        </div>
         <div class="header-actions">
-          <button class="icon-btn" onclick="loadGame(true)">↻ Sync</button>
+          <button class="icon-btn" onclick="loadGame(true)">↻</button>
           <div id="h-admin-btn"></div>
         </div>
       </div>
-
-```
-</div>
-```
-
+    </div>
   </div>
 
-  <div class="wrap" style="padding-top:16px;">
+  <div class="wrap" style="padding-top:10px;">
 
 ```
-<!-- stat bar -->
-<div class="stat-bar">
-  <span class="stat-bar-left" id="g-stats">0/10 lines claimed</span>
-  <span class="stat-bar-pot"  id="g-pot">Pot: $0</span>
-</div>
-
 <!-- name entry -->
 <div id="name-entry-row" style="display:flex;gap:8px;margin-bottom:12px;">
   <input id="name-inp" class="inp" type="text" placeholder="Your name to claim lines…" style="flex:1;">
@@ -363,7 +353,7 @@ input::placeholder{color:#2e4f68;}
 <div id="admin-lock-box" class="admin-box" style="display:none;">
   <div class="admin-box-title">Admin Controls</div>
   <button class="btn btn-purple" onclick="lockAndAssign()">🎟️ Lock Sign-Ups &amp; Start Scratching!</button>
-  <div style="color:#2e4f68;font-size:11px;text-align:center;margin-top:8px;">Randomly assigns 0–9 and auto-scratches all 10 lines</div>
+  <div style="color:#5a8aaa;font-size:11px;text-align:center;margin-top:8px;">Randomly assigns 0–9 and auto-scratches all 10 lines</div>
 </div>
 
 <!-- auto-reveal progress tip -->
@@ -380,7 +370,7 @@ input::placeholder{color:#2e4f68;}
 </div>
 
 <!-- lines list -->
-<div id="lines-list" style="margin-bottom:20px;"></div>
+<div id="lines-list" style="margin-bottom:10px;"></div>
 
 <!-- score entry -->
 <div id="score-section" style="display:none;">
@@ -394,7 +384,7 @@ input::placeholder{color:#2e4f68;}
   <div style="color:#7aaccc;font-size:13px;line-height:1.75;">
     Winning # = (ones digit of <span id="hw-t1">Team 1</span>) + (ones digit of <span id="hw-t2">Team 2</span>), mod 10
   </div>
-  <div style="color:#2e4f68;font-size:12px;margin-top:6px;line-height:1.7;">
+  <div style="color:#6a9ab8;font-size:12px;margin-top:6px;line-height:1.7;">
     Example: 72–65 → 2+5 = <b style="color:#ff9030;">7</b> wins &nbsp;·&nbsp; 88–75 → 8+5=13 → <b style="color:#ff9030;">3</b> wins
   </div>
 </div>
@@ -885,9 +875,9 @@ function renderGame() {
   if (!g) return;
   const ac = g.final;
 
-  // Header
-  el('h-name').textContent = g.gameName;
+  // Header — large Team1 vs Team2, game name smaller beneath
   el('h-vs').textContent   = `${g.team1} vs ${g.team2}`;
+  el('h-name').textContent = g.gameName;
   el('h-pot').textContent  = `$${totalPot(g)}`;
 
   // Status pill
@@ -903,13 +893,14 @@ function renderGame() {
     ? `<div class="admin-badge">🔑 Admin</div>`
     : `<button class="icon-btn" onclick="promptAdmin()">🔑 Admin</button>`;
 
-  // Stat bar
-  const claimed = ac.lines.filter(l=>l.playerName).length;
+  // Stat — inline in header bar
+  const claimed  = ac.lines.filter(l=>l.playerName).length;
   const revealed = ac.lines.filter(l=>l.revealed).length;
-  el('g-stats').textContent = g.status === 'reveal'
-    ? `${revealed}/10 scratched`
-    : `${claimed}/10 lines · $${g.pricePerLine}/line`;
-  el('g-pot').textContent = `Pot: $${cardPot(g,'final')}`;
+  if (g.status === 'reveal') {
+    el('g-stats').textContent = `${revealed}/10 scratched · $${cardPot(g,'final')} pot`;
+  } else {
+    el('g-stats').textContent = `${claimed}/10 claimed · $${cardPot(g,'final')} pot`;
+  }
 
   // Name UI
   if (g.status === 'signup') {
@@ -979,7 +970,7 @@ function renderGame() {
    COIN SCRATCH ANIMATION
 ═══════════════════════════════════════════════ */
 function animateCoinScratch(scratchBox, onComplete) {
-  const W = 68, H = 68;
+  const W = 44, H = 44;
   const canvas = document.createElement('canvas');
   canvas.width = W; canvas.height = H;
   canvas.style.cssText = 'position:absolute;inset:0;border-radius:12px;z-index:10;';
@@ -1010,15 +1001,15 @@ function animateCoinScratch(scratchBox, onComplete) {
   // Coin emoji that moves with the scratch
   const coin = document.createElement('div');
   coin.textContent = '🪙';
-  coin.style.cssText = 'position:absolute;z-index:12;pointer-events:none;font-size:18px;animation:coinBob .28s ease-in-out infinite;filter:drop-shadow(0 2px 3px rgba(0,0,0,.5));top:4px;left:-20px;';
+  coin.style.cssText = 'position:absolute;z-index:12;pointer-events:none;font-size:13px;animation:coinBob .28s ease-in-out infinite;filter:drop-shadow(0 1px 2px rgba(0,0,0,.5));top:2px;left:-14px;';
   scratchBox.appendChild(coin);
 
   ctx.globalCompositeOperation = 'destination-out';
 
   const strokes = [
-    { y: 18, lw: 12 },
-    { y: 34, lw: 13 },
-    { y: 50, lw: 12 },
+    { y: 13, lw: 8 },
+    { y: 22, lw: 9 },
+    { y: 31, lw: 8 },
   ];
   let si = 0;
 
