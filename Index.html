@@ -22,6 +22,8 @@ input::placeholder{color:#2e4f68;}
 @keyframes spin{to{transform:rotate(360deg)}}
 @keyframes pulse{0%,100%{opacity:1}50%{opacity:.45}}
 @keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes coinBob{0%,100%{transform:translateY(0) rotate(-12deg)}50%{transform:translateY(-3px) rotate(-8deg)}}
+.coin-cursor{position:absolute;font-size:20px;z-index:11;pointer-events:none;animation:coinBob .3s ease-in-out infinite;filter:drop-shadow(0 2px 3px rgba(0,0,0,.6));}
 
 .pop-in    {animation:popIn .44s cubic-bezier(.34,1.56,.64,1) forwards}
 .slide-up  {animation:slideUp .28s ease-out}
@@ -123,14 +125,13 @@ input::placeholder{color:#2e4f68;}
 .line-item.clickable{cursor:pointer;}
 .line-item.clickable:active{opacity:.85;}
 .line-item.winner-line{background:linear-gradient(135deg,#150e00,#221600);border-color:#ffd700;}
-.line-num{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:‘Bebas Neue’,impact,sans-serif;font-size:20px;color:#fff;flex-shrink:0;}
 .line-info{flex:1;min-width:0;}
 .line-player{color:#ffffff;font-weight:800;font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
 .line-open{font-weight:600;font-size:14px;}
 .line-win-tag{color:#ffd700;font-size:11px;font-weight:700;margin-top:2px;}
-.scratch-box{width:64px;height:64px;border-radius:12px;flex-shrink:0;position:relative;overflow:hidden;}
+.scratch-box{width:68px;height:68px;border-radius:12px;flex-shrink:0;position:relative;overflow:hidden;}
 .scratch-face{position:absolute;inset:0;border-radius:12px;display:flex;align-items:center;justify-content:center;font-family:‘Bebas Neue’,impact,sans-serif;}
-.scratch-number{font-size:36px;color:#fff;}
+.scratch-number{font-size:38px;color:#fff;}
 .scratch-price{font-size:16px;}
 .scratch-q{font-size:32px;}
 
@@ -222,31 +223,6 @@ input::placeholder{color:#2e4f68;}
 <div id="toast"></div>
 <div id="modal-bg"><div id="modal-box"></div></div>
 
-<!-- ══ SCREEN: API KEY SETUP ══ -->
-
-<div id="screen-apikey" class="screen">
-  <div style="max-width:480px;margin:0 auto;">
-    <div class="api-hero">
-      <div style="font-size:52px;margin-bottom:12px;">🔗</div>
-      <div class="api-title">ONE-TIME SETUP</div>
-      <div class="api-sub">Free cloud storage so everyone can play on their own phone</div>
-    </div>
-    <div class="api-steps">
-      <div style="color:#7aaccc;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;margin-bottom:12px;">Get your free JSONBin API key</div>
-      <div class="api-step"><div class="step-num">1</div><div class="step-text">Go to <a href="https://jsonbin.io" target="_blank">jsonbin.io</a> and click <b>Sign Up Free</b> — no credit card</div></div>
-      <div class="api-step"><div class="step-num">2</div><div class="step-text">After signing in, click your avatar → <b>API Keys</b></div></div>
-      <div class="api-step"><div class="step-num">3</div><div class="step-text">Copy your <b>Master Key</b> and paste it below</div></div>
-    </div>
-    <div class="card">
-      <label class="lbl">JSONBin Master Key</label>
-      <input id="api-key-inp" class="inp" type="text" placeholder="$2a$10$..." style="font-family:monospace;font-size:14px;letter-spacing:.02em;" autocomplete="off" autocorrect="off" spellcheck="false">
-      <div id="api-key-err" class="err-box">Please paste your JSONBin Master Key above.</div>
-      <button class="btn btn-orange" style="margin-top:14px;" onclick="saveApiKey()">Save & Continue →</button>
-    </div>
-    <p style="color:#2e4f68;font-size:12px;text-align:center;margin-top:14px;">Your key is saved on this device only and never shared.</p>
-  </div>
-</div>
-
 <!-- ══ SCREEN: HOME ══ -->
 
 <div id="screen-home" class="screen">
@@ -258,9 +234,6 @@ input::placeholder{color:#2e4f68;}
     </div>
     <button class="btn btn-orange" style="margin-bottom:12px;" onclick="showSetup()">🏀 Create New Game</button>
     <button class="btn btn-ghost" onclick="showJoin()">🔗 Join a Game</button>
-    <div style="margin-top:20px;text-align:center;">
-      <button onclick="clearApiKey()" style="background:none;border:none;color:#1e3248;font-size:12px;cursor:pointer;">Change API Key</button>
-    </div>
   </div>
 </div>
 
@@ -454,7 +427,7 @@ const JBIN = 'https://api.jsonbin.io/v3';
 const LINE_COLORS = ['#ff4d4d','#ff8c00','#ffd700','#4caf50','#00bcd4','#2196f3','#9c27b0','#e91e63','#00e5ff','#76ff03'];
 
 let S = {
-  apiKey : localStorage.getItem('ncaa_key') || '',
+  apiKey : '$2a$10$aAeb5G20YyDpb3kt2ndpsOsRD9G1EySlYfvokaenuQfzcqMiNeIpW',
   binId  : '',
   game   : null,
   isAdmin: false,
@@ -544,22 +517,8 @@ function showJoin()  { showScreen('screen-join'); el('join-inp').value=''; el('j
 function showSetup() { showScreen('screen-setup'); }
 
 /* ═══════════════════════════════════════════════
-   API KEY
+   API KEY — hard-coded, no setup screen needed
 ═══════════════════════════════════════════════ */
-function saveApiKey() {
-  const k = el('api-key-inp').value.trim();
-  if (!k) { el('api-key-err').className='err-box show'; return; }
-  el('api-key-err').className='err-box';
-  S.apiKey = k;
-  localStorage.setItem('ncaa_key', k);
-  toast('API key saved! ✓','success');
-  showHome();
-}
-function clearApiKey() {
-  localStorage.removeItem('ncaa_key');
-  S.apiKey='';
-  showScreen('screen-apikey');
-}
 
 /* ═══════════════════════════════════════════════
    JSONBIN API
@@ -744,28 +703,64 @@ async function lockAndAssign() {
   toast('🔒 Numbers assigned! Start scratching!','success');
 }
 
-async function revealLine(cardKey, lineId) {
-  if (!S.isAdmin) return;
-  if (S.game[cardKey].lines[lineId].revealed) return;
-  if (S.scratching) return;
-  const key = `${cardKey}-${lineId}`;
-  S.scratching = key;
-  renderGame(); // show scratch animation
-  await new Promise(r=>setTimeout(r,500));
-  const g = JSON.parse(JSON.stringify(S.game));
-  g[cardKey].lines[lineId].revealed = true;
-  computeWinners(g);
-  S.scratching  = null;
-  S.freshReveal = key;
-  await saveGame(g);
-  setTimeout(()=>{ S.freshReveal=null; renderGame(); }, 2200);
+let scoreSaveTimer = null;
+async function updateScore(cardKey, team, val) {
+  // Update local state immediately — no full re-render yet
+  const cleaned = val.replace(/\D/g,'');
+  S.game[cardKey].score[team] = cleaned;
+  computeWinners(S.game);
+
+  // Re-render only the calc + winner section, NOT the inputs
+  renderScoreCalc(cardKey);
+
+  // Debounce the cloud save — wait 900ms after last keystroke
+  clearTimeout(scoreSaveTimer);
+  scoreSaveTimer = setTimeout(async () => {
+    const g = JSON.parse(JSON.stringify(S.game));
+    S.saving = true;
+    try { await writeBin(S.binId, g); } catch(e) { toast('⚠️ Save failed','error'); }
+    S.saving = false;
+  }, 900);
 }
 
-async function updateScore(cardKey, team, val) {
-  const g = JSON.parse(JSON.stringify(S.game));
-  g[cardKey].score[team] = val.replace(/\D/g,'');
-  computeWinners(g);
-  await saveGame(g);
+// Re-renders only the calc row and winner box within a score card — never touches the inputs
+function renderScoreCalc(key) {
+  const elId = key === 'half' ? 'score-half-box' : 'score-final-box';
+  const box = el(elId);
+  if (!box) return;
+  const g = S.game;
+  const s = g[key];
+  const wn = getWinNum(s.score.t1, s.score.t2);
+  const d1 = s.score.t1 !== '' ? parseInt(s.score.t1) % 10 : '–';
+  const d2 = s.score.t2 !== '' ? parseInt(s.score.t2) % 10 : '–';
+  const winner = s.winnerId != null ? s.lines[s.winnerId] : null;
+
+  // Update win-num badge in header
+  const badge = box.querySelector('.win-num-badge');
+  const head  = box.querySelector('.score-head');
+  if (wn !== null) {
+    if (badge) badge.textContent = `WIN # ${wn}`;
+    else if (head) head.insertAdjacentHTML('beforeend', `<div class="win-num-badge">WIN&nbsp;#&nbsp;${wn}</div>`);
+  } else if (badge) badge.remove();
+
+  // Update or insert calc row
+  let calc = box.querySelector('.score-calc');
+  if (wn !== null) {
+    const calcHtml = `<span class="calc-num">${d1}</span><span class="calc-op">+</span><span class="calc-num">${d2}</span><span class="calc-eq">=</span><span class="calc-result">${wn}</span><span class="calc-wins">WINS</span>`;
+    if (calc) { calc.innerHTML = calcHtml; calc.style.flexDirection = ''; }
+    else { box.insertAdjacentHTML('beforeend', `<div class="score-calc">${calcHtml}</div>`); }
+  } else if (s.score.t1 !== '' || s.score.t2 !== '') {
+    if (calc) { calc.innerHTML = `<span style="color:#4a7090;font-size:13px;">Enter both scores to see winning number</span>`; calc.style.flexDirection = 'column'; }
+    else { box.insertAdjacentHTML('beforeend', `<div class="score-calc" style="flex-direction:column"><span style="color:#4a7090;font-size:13px;">Enter both scores to see winning number</span></div>`); }
+  } else if (calc) { calc.remove(); }
+
+  // Update or insert winner box
+  let wb = box.querySelector('.winner-box');
+  if (winner) {
+    const wHtml = `<span class="winner-emoji">🏆</span><div class="winner-name">${winner.playerName} WINS!</div><div class="winner-sub">$${cardPot(g,key)} · ${key==='half'?'Halftime':'Final'} card</div>`;
+    if (wb) { wb.innerHTML = wHtml; }
+    else { box.insertAdjacentHTML('beforeend', `<div class="winner-box win-glow">${wHtml}</div>`); }
+  } else if (wb) { wb.remove(); }
 }
 
 function switchCard(c) {
@@ -827,7 +822,9 @@ async function resetGame() {
    SHARE
 ═══════════════════════════════════════════════ */
 function gameUrl() {
-  return `${location.origin}${location.pathname}?bin=${S.binId}`;
+  // Key is encoded so players auto-join with no setup screen
+  const encodedKey = btoa(S.apiKey);
+  return `${location.origin}${location.pathname}?bin=${S.binId}&k=${encodedKey}`;
 }
 function copyLink() {
   navigator.clipboard.writeText(gameUrl()).then(()=>toast('Link copied!','success'));
@@ -923,11 +920,19 @@ function renderGame() {
   // Lines
   renderLines(g, ck);
 
-  // Score section
+  // Score section — only show the score for the currently active card
   if (g.status === 'reveal') {
     el('score-section').style.display = 'block';
-    renderScoreBox('score-half-box',  g, 'half');
-    renderScoreBox('score-final-box', g, 'final');
+    // Only render the score box for the active card; hide the other
+    if (ck === 'half') {
+      el('score-half-box').style.display  = 'block';
+      el('score-final-box').style.display = 'none';
+      renderScoreBox('score-half-box', g, 'half');
+    } else {
+      el('score-half-box').style.display  = 'none';
+      el('score-final-box').style.display = 'block';
+      renderScoreBox('score-final-box', g, 'final');
+    }
   } else {
     el('score-section').style.display = 'none';
   }
@@ -947,25 +952,104 @@ function renderGame() {
   }
 }
 
+/* ═══════════════════════════════════════════════
+   COIN SCRATCH ANIMATION
+═══════════════════════════════════════════════ */
+function animateCoinScratch(scratchBox, onComplete) {
+  const W = 68, H = 68;
+  const canvas = document.createElement('canvas');
+  canvas.width = W; canvas.height = H;
+  canvas.style.cssText = 'position:absolute;inset:0;border-radius:12px;z-index:10;';
+  scratchBox.appendChild(canvas);
+  const ctx = canvas.getContext('2d');
+
+  // Silver metallic cover
+  const grad = ctx.createLinearGradient(0, 0, W, H);
+  grad.addColorStop(0,    '#a8b4c0');
+  grad.addColorStop(0.25, '#d8e0ea');
+  grad.addColorStop(0.5,  '#c0c8d4');
+  grad.addColorStop(0.75, '#e0e8f0');
+  grad.addColorStop(1,    '#a0aebb');
+  ctx.fillStyle = grad;
+  ctx.beginPath();
+  ctx.roundRect(0, 0, W, H, 12);
+  ctx.fill();
+  // Speckle texture
+  for (let x = 0; x < W; x += 3) {
+    for (let y = 0; y < H; y += 3) {
+      if (Math.random() > 0.68) {
+        ctx.fillStyle = `rgba(0,0,0,${Math.random() * 0.07})`;
+        ctx.fillRect(x, y, 2, 2);
+      }
+    }
+  }
+
+  // Coin emoji that moves with the scratch
+  const coin = document.createElement('div');
+  coin.textContent = '🪙';
+  coin.style.cssText = 'position:absolute;z-index:12;pointer-events:none;font-size:18px;animation:coinBob .28s ease-in-out infinite;filter:drop-shadow(0 2px 3px rgba(0,0,0,.5));top:4px;left:-20px;';
+  scratchBox.appendChild(coin);
+
+  ctx.globalCompositeOperation = 'destination-out';
+
+  const strokes = [
+    { y: 18, lw: 12 },
+    { y: 34, lw: 13 },
+    { y: 50, lw: 12 },
+  ];
+  let si = 0;
+
+  function doStroke() {
+    if (si >= strokes.length) {
+      coin.remove();
+      canvas.style.transition = 'opacity 0.25s ease-out';
+      canvas.style.opacity = '0';
+      setTimeout(() => { canvas.remove(); onComplete(); }, 260);
+      return;
+    }
+    const { y, lw } = strokes[si];
+    let x = -6;
+    coin.style.top = (y - 16) + 'px';
+    function step() {
+      x += 4;
+      ctx.beginPath();
+      ctx.lineWidth = lw;
+      ctx.strokeStyle = 'rgba(0,0,0,1)';
+      ctx.lineCap = 'round';
+      const w = Math.sin(x * 0.22) * 2;
+      ctx.moveTo(x - 4, y + w);
+      ctx.lineTo(x, y + Math.sin((x + 4) * 0.22) * 2);
+      ctx.stroke();
+      coin.style.left = (x - 12) + 'px';
+      coin.style.top  = (y - 14 + w) + 'px';
+      if (x < W + 6) { requestAnimationFrame(step); }
+      else { si++; setTimeout(doStroke, 55); }
+    }
+    requestAnimationFrame(step);
+  }
+  setTimeout(doStroke, 100);
+}
+
 function renderLines(g, ck) {
-  const ac = g[ck];
+  const ac   = g[ck];
   const list = el('lines-list');
   list.innerHTML = '';
 
-  ac.lines.forEach((line,i) => {
-    const color    = LINE_COLORS[i];
-    const scrKey   = `${ck}-${line.id}`;
+  ac.lines.forEach((line, i) => {
+    const color     = LINE_COLORS[i];
+    const scrKey    = `${ck}-${line.id}`;
     const isScratch = S.scratching === scrKey;
     const isFresh   = S.freshReveal === scrKey;
     const isWinner  = ac.winnerId === line.id;
-    const canClaim  = g.status==='signup' && !line.playerName && S.myName;
-    const canReveal = g.status==='reveal'  && !line.revealed   && S.isAdmin && !S.scratching;
+    const canClaim  = g.status === 'signup' && !line.playerName && S.myName;
+    const canReveal = g.status === 'reveal'  && !line.revealed   && S.isAdmin && !S.scratching;
     const clickable = canClaim || canReveal;
 
     const div = document.createElement('div');
-    div.className = 'line-item' + (clickable?' clickable':'') + (isWinner?' winner-line win-glow':'');
-    div.style.background = isWinner ? 'linear-gradient(135deg,#150e00,#221600)' : '#101f30';
-    div.style.borderColor = isWinner ? '#ffd700' : (canClaim||canReveal) ? color+'66' : '#1b3449';
+    div.className = 'line-item' + (clickable ? ' clickable' : '') + (isWinner ? ' winner-line win-glow' : '');
+    div.dataset.lineKey   = scrKey;
+    div.style.background  = isWinner ? 'linear-gradient(135deg,#150e00,#221600)' : '#101f30';
+    div.style.borderColor = isWinner ? '#ffd700' : (canClaim || canReveal) ? color + '66' : '#1b3449';
 
     if (clickable) {
       div.addEventListener('click', () => {
@@ -974,10 +1058,7 @@ function renderLines(g, ck) {
       });
     }
 
-    // Badge
-    const badge = `<div class="line-num" style="background:${line.playerName?color:'#1b3449'}">${i+1}</div>`;
-
-    // Info
+    // Player name / open label (no number badge)
     let info;
     if (line.playerName) {
       info = `<div class="line-info">
@@ -985,84 +1066,81 @@ function renderLines(g, ck) {
         ${isWinner ? '<div class="line-win-tag">🏆 WINNER!</div>' : ''}
       </div>`;
     } else {
-      const emptyLabel = g.status==='signup'
+      const emptyLabel = g.status === 'signup'
         ? (S.myName ? `<span style="color:${color}">✋ Tap to claim</span>` : '— Open —')
         : 'Open Line';
-      info = `<div class="line-info"><div class="line-open" style="color:${canClaim?color:'#2e4f68'}">${emptyLabel}</div></div>`;
+      info = `<div class="line-info"><div class="line-open" style="color:${canClaim ? color : '#2e4f68'}">${emptyLabel}</div></div>`;
     }
 
-    // Scratch box
+    // Scratch box face
     let scratchFace;
     if (g.status === 'reveal') {
-      if (line.revealed) {
+      if (line.revealed && !isScratch) {
         const bg = isWinner
-          ? `linear-gradient(135deg,#ffd700,#c43300)`
+          ? 'linear-gradient(135deg,#ffd700,#c43300)'
           : `linear-gradient(135deg,${color},${color}aa)`;
-        scratchFace = `<div class="scratch-face scratch-revealed ${isFresh?'pop-in':''}" style="background:${bg}">
+        scratchFace = `<div class="scratch-face ${isFresh ? 'pop-in' : ''}" style="background:${bg}">
           <span class="scratch-number">${line.number}</span>
         </div>`;
       } else if (isScratch) {
-        scratchFace = `<div class="scratch-face shimmer scratch"></div>`;
+        // Silver placeholder — coin canvas animation added dynamically
+        scratchFace = `<div class="scratch-face" style="background:linear-gradient(135deg,#a8b4c0,#d8e0ea);"></div>`;
       } else {
         const qColor = canReveal ? '#3a6080' : '#1e3248';
         const qBg    = canReveal ? '#1c3040' : '#081420';
         const qBdr   = canReveal ? 'dashed'  : 'solid';
-        scratchFace = `<div class="scratch-face scratch-hidden" style="background:${qBg};border:2px ${qBdr} ${qColor};">
-          <span class="scratch-q" style="color:${qColor}">${canReveal?'?':'–'}</span>
+        scratchFace  = `<div class="scratch-face" style="background:${qBg};border:2px ${qBdr} ${qColor};">
+          <span class="scratch-q" style="color:${qColor}">${canReveal ? '?' : '–'}</span>
         </div>`;
       }
     } else {
-      const priceBg  = line.playerName ? color+'22' : '#081420';
-      const priceBdr = line.playerName ? color+'55' : '#1b3449';
-      const priceCol = line.playerName ? color       : '#2e4f68';
-      scratchFace = `<div class="scratch-face scratch-hidden" style="background:${priceBg};border:1px solid ${priceBdr};">
+      const priceBg  = line.playerName ? color + '22' : '#081420';
+      const priceBdr = line.playerName ? color + '55' : '#1b3449';
+      const priceCol = line.playerName ? color         : '#2e4f68';
+      scratchFace = `<div class="scratch-face" style="background:${priceBg};border:1px solid ${priceBdr};">
         <span class="scratch-price" style="color:${priceCol}">$${g.pricePerLine}</span>
       </div>`;
     }
 
-    div.innerHTML = `${badge}${info}<div class="scratch-box">${scratchFace}</div>`;
+    div.innerHTML = `${info}<div class="scratch-box">${scratchFace}</div>`;
     list.appendChild(div);
   });
 }
 
+async function revealLine(cardKey, lineId) {
+  if (!S.isAdmin || S.game[cardKey].lines[lineId].revealed || S.scratching) return;
+  const key = `${cardKey}-${lineId}`;
+  S.scratching = key;
+  renderGame(); // renders the silver placeholder face
+
+  // Find the scratch box for this specific line and run coin animation on it
+  await new Promise(resolve => {
+    const lineEl     = document.querySelector(`[data-line-key="${key}"]`);
+    const scratchBox = lineEl ? lineEl.querySelector('.scratch-box') : null;
+    if (scratchBox) { animateCoinScratch(scratchBox, resolve); }
+    else            { setTimeout(resolve, 900); }
+  });
+
+  // Commit the reveal
+  const g = JSON.parse(JSON.stringify(S.game));
+  g[cardKey].lines[lineId].revealed = true;
+  computeWinners(g);
+  S.scratching  = null;
+  S.freshReveal = key;
+  await saveGame(g);
+  setTimeout(() => { S.freshReveal = null; renderGame(); }, 2000);
+}
+
+
+
 function renderScoreBox(elId, g, key) {
-  const s   = g[key];
-  const wn  = getWinNum(s.score.t1, s.score.t2);
-  const d1  = s.score.t1 !== '' ? parseInt(s.score.t1) % 10 : '–';
-  const d2  = s.score.t2 !== '' ? parseInt(s.score.t2) % 10 : '–';
-  const label = key==='half' ? '🏀 Halftime Score' : '🏆 Final Score';
-  const winner = s.winnerId != null ? s.lines[s.winnerId] : null;
+  const s     = g[key];
+  const label = key === 'half' ? '🏀 Halftime Score' : '🏆 Final Score';
 
-  let calcHtml = '';
-  if (wn !== null) {
-    calcHtml = `
-      <div class="score-calc">
-        <span class="calc-num">${d1}</span>
-        <span class="calc-op">+</span>
-        <span class="calc-num">${d2}</span>
-        <span class="calc-eq">=</span>
-        <span class="calc-result">${wn}</span>
-        <span class="calc-wins">WINS</span>
-      </div>`;
-  } else if (s.score.t1!=='' || s.score.t2!=='') {
-    calcHtml = `<div class="score-calc" style="flex-direction:column;gap:4px;">
-      <span style="color:#4a7090;font-size:13px;">Enter both scores to see winning number</span>
-    </div>`;
-  }
-
-  let winnerHtml = '';
-  if (winner) {
-    winnerHtml = `<div class="winner-box win-glow">
-      <span class="winner-emoji">🏆</span>
-      <div class="winner-name">${winner.playerName} WINS!</div>
-      <div class="winner-sub">$${cardPot(g,key)} · ${key==='half'?'Halftime':'Final'} card</div>
-    </div>`;
-  }
-
+  // Only rebuild the static shell + inputs; calc/winner are handled by renderScoreCalc
   el(elId).innerHTML = `
     <div class="score-head">
       <div class="score-title">${label}</div>
-      ${wn!==null ? `<div class="win-num-badge">WIN&nbsp;#&nbsp;${wn}</div>` : ''}
     </div>
     <div class="score-inputs">
       <div>
@@ -1077,31 +1155,33 @@ function renderScoreBox(elId, g, key) {
           oninput="updateScore('${key}','t2',this.value)" maxlength="3">
       </div>
     </div>
-    ${calcHtml}
-    ${winnerHtml}
   `;
+  // Now render dynamic calc + winner
+  renderScoreCalc(key);
 }
 
 /* ═══════════════════════════════════════════════
    INIT
 ═══════════════════════════════════════════════ */
 function init() {
-  // Check for ?bin= in URL
   const params = new URLSearchParams(location.search);
   const binId  = params.get('bin');
+  const urlKey = params.get('k');
 
-  if (!S.apiKey) {
-    showScreen('screen-apikey');
-    return;
+  // If a key is embedded in the share URL, use it (for future-proofing)
+  if (urlKey) {
+    try { S.apiKey = atob(urlKey); } catch(e) {}
   }
 
-  if (binId) {
+  // Jump straight into game if joining via share link
+  if (binId && S.apiKey) {
     showScreen('screen-game');
     el('h-name').textContent = 'Loading…';
     joinFromUrl(binId);
     return;
   }
 
+  // Key is hard-coded — go straight to home, never show API key screen
   showHome();
 }
 
