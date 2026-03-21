@@ -299,8 +299,8 @@ input::placeholder{color:#2e4f68;}
       <div style="color:#7aaccc;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;margin-bottom:12px;">How It Works</div>
       <div class="how-row"><span class="num">1</span><span><b>Share the link</b> — everyone joins on their own phone</span></div>
       <div class="how-row"><span class="num">2</span><span><b>Players claim lines</b> on the Halftime &amp; Final cards</span></div>
-      <div class="how-row"><span class="num">3</span><span><b>Admin locks sign-ups</b> → numbers 0–9 are randomly assigned</span></div>
-      <div class="how-row"><span class="num">4</span><span><b>Admin scratches lines</b> one by one to reveal numbers</span></div>
+      <div class="how-row"><span class="num">3</span><span><b>Admin taps "Lock &amp; Start Scratching"</b> — all 10 lines auto-reveal with a coin animation</span></div>
+      <div class="how-row"><span class="num">4</span><span><b>Enter the final score</b> — winning number is calculated instantly</span></div>
       <div class="how-row"><span class="num">5</span><span><b>Winning # =</b> ones digit of each team's score added together</span></div>
     </div>
     <button class="btn btn-ghost" style="margin-top:12px;" onclick="showHome()">← Back</button>
@@ -329,11 +329,11 @@ input::placeholder{color:#2e4f68;}
           <div id="h-admin-btn"></div>
         </div>
       </div>
-      <div class="tabs">
-        <button class="tab active" id="tab-half"  onclick="switchCard('half')" >🏀 Halftime</button>
-        <button class="tab"        id="tab-final" onclick="switchCard('final')">🏆 Final Score</button>
-      </div>
-    </div>
+
+```
+</div>
+```
+
   </div>
 
   <div class="wrap" style="padding-top:16px;">
@@ -354,7 +354,7 @@ input::placeholder{color:#2e4f68;}
   <div class="name-avatar" id="name-avatar">?</div>
   <div>
     <div class="name-text" id="name-text">Player</div>
-    <div class="name-sub">Tap any open line to claim it on either card!</div>
+    <div class="name-sub">Tap any open line below to claim it!</div>
   </div>
   <button class="name-close" onclick="clearName()">✕</button>
 </div>
@@ -362,14 +362,14 @@ input::placeholder{color:#2e4f68;}
 <!-- admin lock -->
 <div id="admin-lock-box" class="admin-box" style="display:none;">
   <div class="admin-box-title">Admin Controls</div>
-  <button class="btn btn-purple" onclick="lockAndAssign()">🔒 Lock Sign-Ups &amp; Assign Numbers</button>
-  <div style="color:#2e4f68;font-size:11px;text-align:center;margin-top:8px;">Randomly assigns 0–9 to both cards</div>
+  <button class="btn btn-purple" onclick="lockAndAssign()">🎟️ Lock Sign-Ups &amp; Start Scratching!</button>
+  <div style="color:#2e4f68;font-size:11px;text-align:center;margin-top:8px;">Randomly assigns 0–9 and auto-scratches all 10 lines</div>
 </div>
 
-<!-- admin reveal tip -->
+<!-- auto-reveal progress tip -->
 <div id="reveal-tip" class="reveal-tip" style="display:none;">
-  <span style="font-size:18px;">👆</span>
-  <div class="reveal-tip-text" id="reveal-tip-text">Tap any line to scratch it</div>
+  <span style="font-size:18px;">🪙</span>
+  <div class="reveal-tip-text" id="reveal-tip-text">Scratching…</div>
 </div>
 
 <!-- winner banner for active card -->
@@ -384,8 +384,7 @@ input::placeholder{color:#2e4f68;}
 
 <!-- score entry -->
 <div id="score-section" style="display:none;">
-  <div class="section-title">Score Entry</div>
-  <div id="score-half-box"  class="score-card"></div>
+  <div class="section-title">Final Score Entry</div>
   <div id="score-final-box" class="score-card"></div>
 </div>
 
@@ -431,12 +430,12 @@ let S = {
   binId  : '',
   game   : null,
   isAdmin: false,
-  card   : 'half',
   myName : '',
   scratching : null,
   freshReveal: null,
   pollTimer  : null,
   saving     : false,
+  autoRevealing: false,
 };
 
 /* ═══════════════════════════════════════════════
@@ -459,21 +458,17 @@ function getWinNum(s1, s2) {
   return (n1%10 + n2%10) % 10;
 }
 function computeWinners(g) {
-  for (const key of ['half','final']) {
-    const wn = getWinNum(g[key].score.t1, g[key].score.t2);
-    if (wn !== null) {
-      const w = g[key].lines.find(l => l.revealed && l.number === wn);
-      g[key].winnerId = (w !== undefined) ? w.id : null;
-    } else {
-      g[key].winnerId = null;
-    }
+  const wn = getWinNum(g.final.score.t1, g.final.score.t2);
+  if (wn !== null) {
+    const w = g.final.lines.find(l => l.revealed && l.number === wn);
+    g.final.winnerId = (w !== undefined) ? w.id : null;
+  } else {
+    g.final.winnerId = null;
   }
   return g;
 }
 function totalPot(g) {
-  const h = g.half.lines.filter(l=>l.playerName).length;
-  const f = g.final.lines.filter(l=>l.playerName).length;
-  return (h+f) * g.pricePerLine;
+  return g.final.lines.filter(l=>l.playerName).length * g.pricePerLine;
 }
 function cardPot(g, key) {
   return g[key].lines.filter(l=>l.playerName).length * g.pricePerLine;
@@ -571,7 +566,6 @@ async function createGame() {
     pricePerLine: Number(el('s-price').value) || 5,
     adminPin    : pin,
     status      : 'signup',
-    half  : {lines:makeLines(), score:{t1:'',t2:''}, winnerId:null},
     final : {lines:makeLines(), score:{t1:'',t2:''}, winnerId:null},
   };
 
@@ -689,18 +683,70 @@ async function claimLine(cardKey, lineId) {
   const g = JSON.parse(JSON.stringify(S.game));
   g[cardKey].lines[lineId].playerName = S.myName;
   await saveGame(g);
-  toast(`✅ ${cardKey==='half'?'Halftime':'Final'} line ${lineId+1} is yours!`,'success');
+  toast(`✅ Line ${lineId+1} is yours!`,'success');
 }
 
 async function lockAndAssign() {
-  const hNums = shuffle([0,1,2,3,4,5,6,7,8,9]);
-  const fNums = shuffle([0,1,2,3,4,5,6,7,8,9]);
+  const nums = shuffle([0,1,2,3,4,5,6,7,8,9]);
   const g = JSON.parse(JSON.stringify(S.game));
   g.status = 'reveal';
-  g.half.lines  = g.half.lines.map((l,i)  => ({...l, number:hNums[i]}));
-  g.final.lines = g.final.lines.map((l,i) => ({...l, number:fNums[i]}));
+  g.final.lines = g.final.lines.map((l,i) => ({...l, number:nums[i]}));
   await saveGame(g);
-  toast('🔒 Numbers assigned! Start scratching!','success');
+  toast('🔒 Numbers assigned — scratching starts now!','success');
+  // Auto-reveal all lines sequentially after a short pause
+  setTimeout(() => autoRevealAll(), 800);
+}
+
+async function autoRevealAll() {
+  if (S.autoRevealing) return;
+  S.autoRevealing = true;
+  stopPolling(); // pause sync during reveal sequence
+
+  const lines = S.game.final.lines;
+  for (let i = 0; i < lines.length; i++) {
+    if (lines[i].revealed) continue;
+
+    // Mark this line as scratching in local state and re-render
+    const key = `final-${lines[i].id}`;
+    S.scratching = key;
+    renderGame();
+
+    // Run the coin animation
+    await new Promise(resolve => {
+      const lineEl     = document.querySelector(`[data-line-key="${key}"]`);
+      const scratchBox = lineEl ? lineEl.querySelector('.scratch-box') : null;
+      if (scratchBox) { animateCoinScratch(scratchBox, resolve); }
+      else            { setTimeout(resolve, 900); }
+    });
+
+    // Commit this line as revealed
+    const g = JSON.parse(JSON.stringify(S.game));
+    g.final.lines[i].revealed = true;
+    computeWinners(g);
+    S.scratching  = null;
+    S.freshReveal = key;
+    S.saving = true;
+    S.game   = g;
+    renderGame();
+    try { await writeBin(S.binId, g); } catch(e) { toast('⚠️ Save failed','error'); }
+    S.saving = false;
+
+    // If winner found mid-sequence, pause to celebrate then continue
+    if (g.final.winnerId !== null) {
+      S.freshReveal = null;
+      renderGame();
+      toast('🏆 WINNER FOUND!','success');
+      await new Promise(r => setTimeout(r, 1800));
+    } else {
+      // Brief pause between scratches
+      S.freshReveal = null;
+      await new Promise(r => setTimeout(r, 500));
+    }
+  }
+
+  S.autoRevealing = false;
+  startPolling(); // resume sync
+  renderGame();
 }
 
 let scoreSaveTimer = null;
@@ -757,17 +803,10 @@ function renderScoreCalc(key) {
   // Update or insert winner box
   let wb = box.querySelector('.winner-box');
   if (winner) {
-    const wHtml = `<span class="winner-emoji">🏆</span><div class="winner-name">${winner.playerName} WINS!</div><div class="winner-sub">$${cardPot(g,key)} · ${key==='half'?'Halftime':'Final'} card</div>`;
+    const wHtml = `<span class="winner-emoji">🏆</span><div class="winner-name">${winner.playerName} WINS!</div><div class="winner-sub">$${cardPot(g,key)} · Final Score</div>`;
     if (wb) { wb.innerHTML = wHtml; }
     else { box.insertAdjacentHTML('beforeend', `<div class="winner-box win-glow">${wHtml}</div>`); }
   } else if (wb) { wb.remove(); }
-}
-
-function switchCard(c) {
-  S.card = c;
-  el('tab-half') .className = 'tab' + (c==='half'  ? ' active' : '');
-  el('tab-final').className = 'tab' + (c==='final' ? ' active' : '');
-  renderGame();
 }
 
 /* ═══════════════════════════════════════════════
@@ -844,8 +883,7 @@ function shareLink() {
 function renderGame() {
   const g = S.game;
   if (!g) return;
-  const ck = S.card;
-  const ac = g[ck]; // active card
+  const ac = g.final;
 
   // Header
   el('h-name').textContent = g.gameName;
@@ -855,7 +893,7 @@ function renderGame() {
   // Status pill
   const pillMap = {
     signup : `<div class="pill pill-signup"><div class="pill-dot"></div>Sign-Up Open</div>`,
-    reveal : `<div class="pill pill-reveal"><div class="pill-dot"></div>Scratch &amp; Reveal</div>`,
+    reveal : `<div class="pill pill-reveal"><div class="pill-dot"></div>${S.autoRevealing ? 'Scratching…' : 'Scratch &amp; Reveal'}</div>`,
     complete:`<div class="pill pill-done"><div class="pill-dot"></div>Game Complete</div>`,
   };
   el('h-status').innerHTML = pillMap[g.status] || pillMap.signup;
@@ -865,18 +903,13 @@ function renderGame() {
     ? `<div class="admin-badge">🔑 Admin</div>`
     : `<button class="icon-btn" onclick="promptAdmin()">🔑 Admin</button>`;
 
-  // Tab badges
-  const hW = g.half.winnerId  != null ? ' 🎉' : '';
-  const fW = g.final.winnerId != null ? ' 🎉' : '';
-  el('tab-half').textContent  = '🏀 Halftime'  + hW;
-  el('tab-final').textContent = '🏆 Final Score' + fW;
-  el('tab-half') .className = 'tab' + (ck==='half'  ? ' active' : '');
-  el('tab-final').className = 'tab' + (ck==='final' ? ' active' : '');
-
   // Stat bar
   const claimed = ac.lines.filter(l=>l.playerName).length;
-  el('g-stats').textContent = `${claimed}/10 lines · $${g.pricePerLine}/line`;
-  el('g-pot').textContent   = `Pot: $${cardPot(g,ck)}`;
+  const revealed = ac.lines.filter(l=>l.revealed).length;
+  el('g-stats').textContent = g.status === 'reveal'
+    ? `${revealed}/10 scratched`
+    : `${claimed}/10 lines · $${g.pricePerLine}/line`;
+  el('g-pot').textContent = `Pot: $${cardPot(g,'final')}`;
 
   // Name UI
   if (g.status === 'signup') {
@@ -894,14 +927,13 @@ function renderGame() {
     el('name-bar').style.display       = 'none';
   }
 
-  // Admin lock box
-  el('admin-lock-box').style.display = (g.status==='signup' && S.isAdmin) ? 'block' : 'none';
+  // Admin lock box — only during signup
+  el('admin-lock-box').style.display = (g.status === 'signup' && S.isAdmin) ? 'block' : 'none';
 
-  // Reveal tip
-  if (g.status==='reveal' && S.isAdmin) {
+  // Reveal progress tip — show during auto-reveal
+  if (g.status === 'reveal' && S.autoRevealing) {
     el('reveal-tip').style.display = 'flex';
-    const revd = ac.lines.filter(l=>l.revealed).length;
-    el('reveal-tip-text').textContent = `Tap any line to scratch it · ${revd}/10 revealed`;
+    el('reveal-tip-text').textContent = `Scratching ${revealed + 1} of 10…`;
   } else {
     el('reveal-tip').style.display = 'none';
   }
@@ -910,29 +942,20 @@ function renderGame() {
   const winId = ac.winnerId;
   if (winId != null) {
     const winner = ac.lines[winId];
-    el('winner-banner').style.display   = 'block';
+    el('winner-banner').style.display    = 'block';
     el('winner-banner-name').textContent = `${winner.playerName} WINS!`;
-    el('winner-banner-sub').textContent  = `${ck==='half'?'Halftime':'Final'} card · $${cardPot(g,ck)} 🎉`;
+    el('winner-banner-sub').textContent  = `Final card · $${cardPot(g,'final')} 🎉`;
   } else {
     el('winner-banner').style.display = 'none';
   }
 
-  // Lines
-  renderLines(g, ck);
+  // Lines — always final card
+  renderLines(g, 'final');
 
-  // Score section — only show the score for the currently active card
+  // Score section — only in reveal phase
   if (g.status === 'reveal') {
     el('score-section').style.display = 'block';
-    // Only render the score box for the active card; hide the other
-    if (ck === 'half') {
-      el('score-half-box').style.display  = 'block';
-      el('score-final-box').style.display = 'none';
-      renderScoreBox('score-half-box', g, 'half');
-    } else {
-      el('score-half-box').style.display  = 'none';
-      el('score-final-box').style.display = 'block';
-      renderScoreBox('score-final-box', g, 'final');
-    }
+    renderScoreBox('score-final-box', g, 'final');
   } else {
     el('score-section').style.display = 'none';
   }
@@ -1136,7 +1159,6 @@ async function revealLine(cardKey, lineId) {
 function renderScoreBox(elId, g, key) {
   const s     = g[key];
   const label = key === 'half' ? '🏀 Halftime Score' : '🏆 Final Score';
-
   // Only rebuild the static shell + inputs; calc/winner are handled by renderScoreCalc
   el(elId).innerHTML = `
     <div class="score-head">
