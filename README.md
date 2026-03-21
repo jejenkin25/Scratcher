@@ -156,5 +156,5 @@ The app has no backend server of its own. JSONBin acts as the shared database, N
 - [ ] Sign up free at **netlify.com**
 - [ ] Paste the `ncaa-scratch-off.html` code into a GitHub repo as `index.html`
 - [ ] Connect the GitHub repo to Netlify and deploy
-- [ ] Open your Netlify URL and tap **Create New Game**
+- [ ] Open your Netlify URL sscratcher.netlify.app and tap **Create New Game**
 - [ ] Share the game link with your players and enjoy the game!
