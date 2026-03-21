@@ -1,6 +1,4 @@
-Using Claude to generate this app... unbelievable.
-Using JSONBIN.io free account to enable common memory database to fetch and push data to between multiple users.
-Using Netlify account to publish a website publicly.
+
 Web address for game= sscratcher.netlify.app
 -------------------------------------------------
 # 🏀 NCAA Scratch-Off Game — README
